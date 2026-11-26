@@ -1,0 +1,8 @@
+{
+  "name": "Sit-to-stand MVP",
+  "image": "mcr.microsoft.com/devcontainers/python:3.12",
+  "postCreateCommand": "pip install -r api/requirements.txt",
+  "containerEnv": { "HOST": "0.0.0.0" },
+  "forwardPorts": [8000],
+  "portsAttributes": { "8000": { "label": "Test API" } }
+}

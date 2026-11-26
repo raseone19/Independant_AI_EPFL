@@ -43,6 +43,10 @@ The team sheet in the app (**How the app decides**) explains the same rule. It i
 3. `npm test` must pass before merging (Node 20+). Changing a threshold? Say which clips you replayed and what changed.
 4. **Never commit videos of people.** `recordings/`, `*.mp4` and `*.mov` are git-ignored: keep test clips on your own drive.
 
+## Test API
+
+`api/` holds a small API to try how data comes in (from the app, a nurse, a Spitex system) and goes out (webhooks, FHIR export). Start it with `pip install -r api/requirements.txt` then `python -m api`, and open http://localhost:8000/docs. It also runs in GitHub Codespaces. Fake data only; details in [api/README.md](api/README.md).
+
 ## Run it locally
 
 ```bash
@@ -62,6 +66,8 @@ Double-clicking the HTML file does not work: the browser blocks the code from lo
 | `test/logic.test.mjs` | 21 unit tests on synthetic movements |
 | `tools/e2e_simple.py`, `tools/e2e_fake_camera.py` | Headless Chrome runs of each page with a recorded clip as the camera |
 | `samples/last_visit_example.json` | Made-up previous session for the nurse version |
+| `api/` | Test API (FastAPI + SQLite): data entry, queries, webhooks to a mock Spitex system, FHIR export. Fake data only. See `api/README.md` |
+| `.devcontainer/` | Lets the repo open in GitHub Codespaces with the API's packages installed |
 
 ## Tuning
 

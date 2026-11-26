@@ -13,3 +13,8 @@ node_modules/
 __pycache__/
 e2e_out/
 .DS_Store
+
+# Test API data (fake, local only)
+api/data/
+*.db
+.pytest_cache/
