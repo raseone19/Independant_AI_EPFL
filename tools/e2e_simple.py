@@ -41,9 +41,14 @@ def main():
         page.select_option("#age", "75-79"); page.select_option("#sex", "F")
         for name, r in (("below", result(7, arms=True)), ("within", result(12)), ("zero", result(0)), ("not_seen", result(0, reliable=False))):
             page.evaluate("(r) => window.__app.showResultFor(r)", r)
-            report["steps"][name] = page.evaluate("""() => Object.fromEntries(['resNumber','resTitle','resRef','resNext','resTip']
+            report["steps"][name] = page.evaluate("""() => Object.fromEntries(['resNumber','resTitle','resRefNum','resRef','resNext','resTip']
                 .map(id => [id, document.getElementById(id).closest('[hidden]') ? null : document.getElementById(id).textContent]))""")
+            report["steps"][name]["dots"] = page.evaluate("() => [document.querySelectorAll('#resDots i.on').length, document.querySelectorAll('#resDots i').length]")
             page.screenshot(path=str(out / f"2_result_{name}.png"), full_page=True)
+        page.evaluate("() => { for (const id of ['start','result']) document.getElementById(id).hidden = true; document.getElementById('camera').hidden = false; document.getElementById('msg').textContent = 'Continuez, à votre rythme !'; document.getElementById('msg').className = 'ok'; document.getElementById('count').textContent = '7'; document.getElementById('countLabel').hidden = false; document.getElementById('timeLeft').textContent = '12 s'; document.getElementById('barFill').style.width = '60%'; }")
+        page.screenshot(path=str(out / "3_camera.png"))
+        page.evaluate("() => { document.getElementById('msg').textContent = 'Je ne vois pas vos pieds. Éloignez un peu le téléphone.'; document.getElementById('msg').className = ''; document.getElementById('count').textContent = ''; document.getElementById('countLabel').hidden = true; document.getElementById('goBtn').hidden = false; document.getElementById('timeLeft').textContent = ''; }")
+        page.screenshot(path=str(out / "3_camera_waiting.png"))
         browser.close()
     httpd.shutdown()
     print(json.dumps(report, indent=1, ensure_ascii=False))

@@ -3,89 +3,109 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<meta name="theme-color" content="#f6f3ee" />
+<meta name="theme-color" content="#f2f8f1" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800;900&display=swap" />
 <link rel="icon" href="data:," />
 <title>Se lever de la chaise</title>
 <style>
   :root {
-    --bg: #f6f3ee; --card: #ffffff; --ink: #1d1b18; --muted: #5f5a52; --line: #e3ddd3;
-    --accent: #1f5fd6; --ok: #1a7f4b; --warn: #a55f00;
+    --bg: #f2f8f1; --card: #ffffff; --ink: #17332a; --muted: #4a6157; --line: #cfe6d6;
+    --green: #1b7a50; --green-dark: #125c3b; --green-deep: #14603f; --mint: #ddf2e4;
   }
   * { box-sizing: border-box; }
-  html, body { margin: 0; min-height: 100%; background: var(--bg); color: var(--ink); font: 20px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; -webkit-text-size-adjust: 100%; }
-  button, input, select, textarea { font: inherit; color: inherit; }
+  html, body { margin: 0; min-height: 100%; background: var(--bg); color: var(--ink); font: 500 19px/1.35 Nunito, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; -webkit-text-size-adjust: 100%; }
+  button, input, select { font: inherit; color: inherit; }
   [hidden] { display: none !important; }
 
   .page {
-    max-width: 680px; margin: 0 auto; display: flex; flex-direction: column; align-items: center; gap: 20px; text-align: center;
-    padding: max(24px, env(safe-area-inset-top)) max(20px, env(safe-area-inset-right)) max(28px, env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left));
+    max-width: 520px; min-height: 100vh; min-height: 100dvh; margin: 0 auto; display: flex; flex-direction: column; gap: 14px;
+    padding: max(22px, env(safe-area-inset-top)) max(22px, env(safe-area-inset-right)) max(22px, env(safe-area-inset-bottom)) max(22px, env(safe-area-inset-left));
   }
-  h1 { font-size: clamp(34px, 7.5vw, 54px); line-height: 1.1; margin: 8px 0 0; }
-  .lead { font-size: clamp(20px, 4.4vw, 26px); color: var(--muted); margin: 0; }
-  .langs { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
-  .lang { border: 2px solid var(--line); background: var(--card); border-radius: 999px; padding: 8px 16px; font-size: 18px; cursor: pointer; }
-  .lang[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); font-weight: 650; }
-  .steps { list-style: none; padding: 0; margin: 4px 0 0; display: grid; gap: 12px; width: 100%; text-align: left; }
-  .steps li { display: flex; gap: 14px; align-items: flex-start; background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 14px 18px; font-size: clamp(19px, 4vw, 23px); }
-  .steps .n { flex: 0 0 36px; height: 36px; border-radius: 50%; background: var(--accent); color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 19px; margin-top: 1px; }
-  .big { width: 100%; max-width: 460px; min-height: 80px; border: 0; border-radius: 22px; background: var(--accent); color: #fff; font-size: clamp(26px, 5.5vw, 32px); font-weight: 700; cursor: pointer; }
-  .big:active { transform: scale(.98); }
-  .note { font-size: 17px; color: var(--muted); margin: 0; }
-  .error { color: #b3261e; font-size: 19px; margin: 0; }
-
-  .setup { width: 100%; display: flex; gap: 10px; text-align: left; }
-  .setup label { flex: 1; min-width: 0; color: var(--muted); font-size: 16px; }
-  .setup select { display: block; width: 100%; margin-top: 4px; padding: 12px 10px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); font-size: 19px; }
+  .top { display: flex; align-items: center; justify-content: space-between; }
+  .brand { display: flex; align-items: center; gap: 8px; font-weight: 900; font-size: 20px; color: var(--green-deep); }
+  .langs { display: flex; background: var(--card); border-radius: 999px; padding: 4px; }
+  .lang { min-height: 44px; padding: 0 16px; border: 0; border-radius: 999px; background: transparent; color: var(--muted); font-size: 16px; font-weight: 800; cursor: pointer; }
+  .lang[aria-pressed="true"] { background: var(--green); color: #fff; }
+  h1 { font-size: clamp(32px, 9vw, 40px); line-height: 1.1; font-weight: 900; margin: 6px 0 0; }
+  .lead { font-size: 19px; color: var(--muted); margin: -8px 0 0; }
+  .steps { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
+  .steps li { display: flex; gap: 14px; align-items: center; background: var(--card); border-radius: 20px; padding: 11px 14px; font-size: 18px; line-height: 1.3; }
+  .steps b { font-weight: 800; }
+  .steps .n { flex: 0 0 40px; height: 40px; border-radius: 50%; background: var(--mint); color: var(--green-deep); display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 20px; }
+  .setup { display: flex; gap: 10px; }
+  .setup label { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; color: var(--muted); font-size: 15px; font-weight: 700; }
+  .pick { position: relative; display: block; }
+  .pick select { width: 100%; height: 52px; padding: 0 30px 0 12px; border: 2px solid var(--line); border-radius: 16px; background: var(--card); color: var(--ink); font-size: 17px; font-weight: 700; appearance: none; -webkit-appearance: none; }
+  .pick svg { position: absolute; right: 12px; top: 17px; pointer-events: none; }
+  .grow { flex: 1; }
+  .big { width: 100%; min-height: 76px; border: 0; border-radius: 26px; background: var(--green); color: #fff; font-size: 26px; font-weight: 900; box-shadow: 0 6px 0 var(--green-dark); margin-bottom: 6px; cursor: pointer; }
+  .big:active { transform: translateY(4px); box-shadow: 0 2px 0 var(--green-dark); }
+  .note { font-size: 15px; color: var(--muted); margin: 0; text-align: center; }
+  .error { color: #b3261e; font-size: 18px; font-weight: 700; margin: 0; text-align: center; }
 
   /* camera screen */
-  #camera { position: fixed; inset: 0; background: #000; overflow: hidden; }
+  #camera { position: fixed; inset: 0; background: #24362e; overflow: hidden; color: #fff; }
   #camera video, #camera canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
   .mirror { transform: scaleX(-1); }
   #msg {
-    position: absolute; left: 0; right: 0; top: 0; z-index: 2; background: rgba(0,0,0,.66); color: #fff; text-align: center;
-    padding: max(18px, env(safe-area-inset-top)) 20px 18px; font-size: clamp(24px, 5.6vw, 42px); font-weight: 650; line-height: 1.25;
+    position: absolute; left: 0; right: 0; top: 0; z-index: 2; background: rgba(23,51,42,.82); text-align: center; border-radius: 0 0 28px 28px;
+    padding: max(22px, env(safe-area-inset-top)) 20px 20px; font-size: clamp(24px, 6.4vw, 38px); font-weight: 800; line-height: 1.2;
   }
-  #msg.ok { background: rgba(26,127,75,.85); }
-  #count { position: absolute; inset: 0; z-index: 1; display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 800; font-size: min(40vh, 44vw); text-shadow: 0 4px 32px rgba(0,0,0,.7); pointer-events: none; }
-  #bottom { position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; padding: 0 20px max(18px, env(safe-area-inset-bottom)); display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-  #stopBtn, #goBtn { min-height: 64px; padding: 0 26px; border: 0; border-radius: 18px; background: rgba(255,255,255,.94); color: #1d1b18; font-size: 22px; font-weight: 700; cursor: pointer; }
-  #timeLeft { color: #fff; font-size: clamp(26px, 6vw, 44px); font-weight: 800; text-shadow: 0 2px 12px rgba(0,0,0,.8); }
-  #bar { position: absolute; left: 0; right: 0; bottom: 0; height: 12px; z-index: 3; background: rgba(255,255,255,.18); }
-  #barFill { height: 100%; width: 0; background: #34c759; transition: width .2s linear; }
+  #msg.ok { background: var(--green); }
+  #counter { position: absolute; inset: 0; z-index: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-shadow: 0 4px 28px rgba(0,0,0,.65); pointer-events: none; }
+  #count { font-weight: 900; line-height: 1; font-size: min(36vh, 50vw); }
+  #countLabel { font-size: 22px; font-weight: 700; color: #bfe5cd; }
+  #bottom { position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; padding: 0 20px max(22px, env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 16px; }
+  #controls { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  #stopBtn, #goBtn { min-height: 60px; padding: 0 24px; border: 0; border-radius: 20px; background: #fff; color: var(--ink); font-size: 20px; font-weight: 800; cursor: pointer; }
+  #goBtn { background: var(--green); color: #fff; }
+  #timeLeft { font-size: 34px; font-weight: 900; text-shadow: 0 2px 12px rgba(0,0,0,.7); }
+  #bar { height: 14px; border-radius: 999px; background: #3c5247; overflow: hidden; }
+  #barFill { height: 100%; width: 0; border-radius: 999px; background: #7bd39b; transition: width .2s linear; }
 
   /* result screen */
-  .resultNumber { font-size: clamp(110px, 30vw, 180px); font-weight: 800; line-height: 1; color: var(--accent); margin-top: 8px; }
-  .card { width: 100%; background: var(--card); border: 1px solid var(--line); border-radius: 20px; padding: 18px 20px; text-align: left; }
-  .card .label { color: var(--muted); font-size: 18px; margin: 0 0 6px; }
-  .card .ex { font-size: clamp(22px, 4.8vw, 28px); font-weight: 650; margin: 0; }
-  .card .ref { font-size: clamp(20px, 4.4vw, 24px); margin: 0; }
-  .tip { background: #fff6e6; border: 1px solid #f2d9a8; color: #6b4300; border-radius: 16px; padding: 12px 16px; font-size: 19px; width: 100%; text-align: left; margin: 0; }
+  .hero { display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; }
+  .resultNumber { width: 148px; height: 148px; border-radius: 50%; background: var(--mint); color: var(--green-deep); display: flex; align-items: center; justify-content: center; font-size: 96px; font-weight: 900; line-height: 1; }
+  .hero h1 { font-size: 28px; line-height: 1.15; margin: 0; }
+  .bravo { margin: 0; font-size: 19px; font-weight: 700; color: var(--green); }
+  .card { background: var(--card); border-radius: 22px; padding: 16px 18px; display: flex; flex-direction: column; gap: 8px; }
+  .card .label { color: var(--muted); font-size: 15px; font-weight: 700; margin: 0; }
+  .card .ex { font-size: 21px; line-height: 1.25; font-weight: 800; margin: 0; }
+  .card .ref { font-size: 18px; line-height: 1.3; margin: 0; }
+  .dots { display: flex; gap: 4px; }
+  .dots i { flex: 1; height: 14px; border-radius: 999px; background: #ddebe0; }
+  .dots i.on { background: var(--green); }
+  .tip { background: #fff3cc; color: #5c4300; border-radius: 18px; padding: 12px 16px; font-size: 16px; line-height: 1.3; font-weight: 700; margin: 0; }
 </style>
 </head>
 <body>
 
 <!-- 1. Start -->
 <section id="start" class="page">
-  <div class="langs" role="group" aria-label="Langue / Language">
-    <button class="lang" data-lang="fr">Français</button>
-    <button class="lang" data-lang="en">English</button>
+  <div class="top">
+    <div class="brand"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#1b7a50" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19c0-8 5-13 14-14 0 9-5 14-14 14z"></path><path d="M5 19c3-4 6-7 10-9"></path></svg>Independ</div>
+    <div class="langs" role="group" aria-label="Langue / Language">
+      <button class="lang" data-lang="fr" aria-label="Français">FR</button>
+      <button class="lang" data-lang="en" aria-label="English">EN</button>
+    </div>
   </div>
   <h1 data-t="title"></h1>
   <p class="lead" data-t="subtitle"></p>
   <ol class="steps">
-    <li><span class="n">1</span><span data-t="step1"></span></li>
-    <li><span class="n">2</span><span data-t="step2"></span></li>
-    <li><span class="n">3</span><span data-t="step3"></span></li>
+    <li><span class="n">1</span><span><b data-t="step1a"></b> <span data-t="step1b"></span></span></li>
+    <li><span class="n">2</span><span><b data-t="step2a"></b> <span data-t="step2b"></span></span></li>
+    <li><span class="n">3</span><span><b data-t="step3a"></b> <span data-t="step3b"></span></span></li>
   </ol>
   <div class="setup">
-    <label><span data-t="age"></span><select id="age"></select></label>
-    <label><span data-t="sex"></span><select id="sex"><option value="F" data-t="woman"></option><option value="M" data-t="man"></option></select></label>
-    <label><span data-t="cam"></span><select id="cam"><option value="user" data-t="front"></option><option value="environment" data-t="back"></option></select></label>
+    <label><span data-t="age"></span><span class="pick"><select id="age"></select><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1b7a50" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"></path></svg></span></label>
+    <label><span data-t="sex"></span><span class="pick"><select id="sex"><option value="F" data-t="woman"></option><option value="M" data-t="man"></option></select><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1b7a50" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"></path></svg></span></label>
+    <label><span data-t="cam"></span><span class="pick"><select id="cam"><option value="user" data-t="front"></option><option value="environment" data-t="back"></option></select><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1b7a50" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"></path></svg></span></label>
   </div>
-  <button id="startBtn" class="big" data-t="start"></button>
   <p id="startError" class="error" hidden></p>
+  <div class="grow"></div>
+  <button id="startBtn" class="big" data-t="start"></button>
   <p class="note" data-t="privacy"></p>
-
 </section>
 
 <!-- 2. Camera -->
@@ -93,29 +113,35 @@
   <video id="video" class="mirror" playsinline muted autoplay></video>
   <canvas id="overlay" class="mirror"></canvas>
   <div id="msg"></div>
-  <div id="count"></div>
+  <div id="counter"><div id="count"></div><div id="countLabel" data-t="countLabel" hidden></div></div>
   <div id="bottom">
-    <button id="stopBtn" data-t="stop"></button>
-    <button id="goBtn" data-t="startNow" hidden></button>
-    <div id="timeLeft"></div>
+    <div id="controls">
+      <button id="stopBtn" data-t="stop"></button>
+      <button id="goBtn" data-t="startNow" hidden></button>
+      <div id="timeLeft"></div>
+    </div>
+    <div id="bar"><div id="barFill"></div></div>
   </div>
-  <div id="bar"><div id="barFill"></div></div>
 </section>
 
 <!-- 3. Result -->
 <section id="result" class="page" hidden>
-  <div id="resNumber" class="resultNumber"></div>
-  <h1 id="resTitle"></h1>
-  <p id="resBravo" class="lead"></p>
+  <div class="hero">
+    <div id="resNumber" class="resultNumber"></div>
+    <h1 id="resTitle"></h1>
+    <p id="resBravo" class="bravo"></p>
+  </div>
+  <div id="resRefCard" class="card">
+    <p class="label" data-t="refTitle"></p>
+    <div id="resDots" class="dots" aria-hidden="true"></div>
+    <p class="ref"><b id="resRefNum"></b> <span id="resRef"></span></p>
+  </div>
   <div id="resExercise" class="card">
     <p class="label" data-t="nextTitle"></p>
     <p class="ex" id="resNext"></p>
   </div>
-  <div id="resRefCard" class="card">
-    <p class="label" data-t="refTitle"></p>
-    <p class="ref" id="resRef"></p>
-  </div>
   <p id="resTip" class="tip" hidden></p>
+  <div class="grow"></div>
   <button id="againBtn" class="big" data-t="again"></button>
 </section>
 
@@ -140,9 +166,9 @@ const T = {
   fr: {
     title: 'Se lever de la chaise',
     subtitle: 'Un petit test de 30 secondes pour vos jambes.',
-    step1: 'Une chaise solide sans accoudoirs, contre un mur. Quelqu’un reste à côté de vous.',
-    step2: 'Posez le téléphone debout, l’écran vers vous, à 2 ou 3 mètres et un peu sur le côté.',
-    step3: 'Appuyez sur Commencer, puis asseyez-vous. Le téléphone vous guide à voix haute.',
+    step1a: 'Une chaise solide', step1b: 'sans accoudoirs, contre un mur. Quelqu’un reste à côté.',
+    step2a: 'Le téléphone debout,', step2b: 'à 2 ou 3 mètres, un peu sur le côté.',
+    step3a: 'Appuyez sur Commencer,', step3b: 'puis asseyez-vous. Le téléphone vous guide à voix haute.',
     age: 'Âge', sex: 'Sexe', woman: 'Femme', man: 'Homme', cam: 'Caméra', front: 'Avant', back: 'Arrière',
     start: 'Commencer',
     privacy: 'Rien n’est filmé ni envoyé : l’image reste sur ce téléphone.',
@@ -159,13 +185,15 @@ const T = {
     tenLeft: 'Encore dix secondes',
     stopNow: 'Stop ! Vous pouvez vous reposer.',
     stop: 'Arrêter',
-    startNow: 'Démarrer maintenant',
+    startNow: 'Démarrer',
     resultTitle: (n) => `${n} fois debout en 30 secondes`,
     bravo: 'Bravo, c’est fait !',
-    refTitle: 'Repère pour cet âge et ce sexe :',
-    refOk: (ref) => `${ref} fois ou plus. Ce résultat est dans le repère.`,
-    refBelow: (ref) => `${ref} fois ou plus. Ce résultat est en dessous du repère.`,
-    nextTitle: 'Votre exercice, 3 fois par semaine :',
+    countLabel: 'fois debout',
+    refTitle: 'Repère pour cet âge et ce sexe',
+    refNum: (ref) => `${ref} fois ou plus.`,
+    refOk: 'Ce résultat est dans le repère.',
+    refBelow: 'Ce résultat est en dessous du repère.',
+    nextTitle: 'Votre exercice, 3 fois par semaine',
     levels: ['Se lever en s’aidant des deux mains, 5 fois de suite.', 'Se lever en s’aidant d’une main, 5 fois de suite.', 'Se lever sans les mains, 10 fois de suite.'],
     armsTip: 'Astuce : gardez les bras croisés sur la poitrine pendant tout le test.',
     notSeen: 'Je ne vous ai pas assez bien vu pour compter.',
@@ -176,9 +204,9 @@ const T = {
   en: {
     title: 'Sit to stand',
     subtitle: 'A short 30-second test for your legs.',
-    step1: 'A sturdy chair without armrests, against a wall. Someone stays next to you.',
-    step2: 'Stand the phone upright, screen facing you, 2 to 3 metres away and a little to the side.',
-    step3: 'Tap Start, then sit down. The phone guides you out loud.',
+    step1a: 'A sturdy chair', step1b: 'without armrests, against a wall. Someone stays next to you.',
+    step2a: 'The phone upright,', step2b: '2 to 3 metres away, a little to the side.',
+    step3a: 'Tap Start,', step3b: 'then sit down. The phone guides you out loud.',
     age: 'Age', sex: 'Sex', woman: 'Woman', man: 'Man', cam: 'Camera', front: 'Front', back: 'Back',
     start: 'Start',
     privacy: 'Nothing is recorded or sent: the image stays on this phone.',
@@ -198,10 +226,12 @@ const T = {
     startNow: 'Start now',
     resultTitle: (n) => `${n} stands in 30 seconds`,
     bravo: 'Well done!',
-    refTitle: 'Reference for this age and sex:',
-    refOk: (ref) => `${ref} times or more. This result is within the reference.`,
-    refBelow: (ref) => `${ref} times or more. This result is below the reference.`,
-    nextTitle: 'Your exercise, 3 times a week:',
+    countLabel: 'stands',
+    refTitle: 'Reference for this age and sex',
+    refNum: (ref) => `${ref} times or more.`,
+    refOk: 'This result is within the reference.',
+    refBelow: 'This result is below the reference.',
+    nextTitle: 'Your exercise, 3 times a week',
     levels: ['Stand up using both hands, 5 times in a row.', 'Stand up using one hand, 5 times in a row.', 'Stand up without your hands, 10 times in a row.'],
     armsTip: 'Tip: keep your arms crossed on your chest for the whole test.',
     notSeen: 'I couldn’t see you well enough to count.',
@@ -319,6 +349,7 @@ async function start() {
   $('startError').hidden = true;
   Object.assign(app, { phase: 'loading', result: null, seatedSince: null, lostSince: null, runner: null, lastCount: 0, tenSaid: false, spoken: { key: null, at: 0 } });
   $('goBtn').hidden = true;
+  $('countLabel').hidden = true;
   $('count').textContent = '';
   $('timeLeft').textContent = '';
   $('barFill').style.width = '0';
@@ -521,6 +552,7 @@ function beginTest() {
   app.lastCount = 0;
   app.tenSaid = false;
   app.phase = 'running';
+  $('countLabel').hidden = false;
   later(() => { if (app.phase === 'running') $('msg').textContent = t('keepGoing'); }, 2000);
 }
 
@@ -552,7 +584,12 @@ function showResult() {
   }
   const ref = L.chairStandReference($('age').value, $('sex').value);
   $('resRefCard').hidden = !(ok && ref !== null);
-  if (ok && ref !== null) $('resRef').textContent = t(L.chairStandScore(r) < ref ? 'refBelow' : 'refOk')(ref);
+  if (ok && ref !== null) {
+    const score = L.chairStandScore(r);
+    $('resRefNum').textContent = t('refNum')(ref);
+    $('resRef').textContent = t(score < ref ? 'refBelow' : 'refOk');
+    $('resDots').innerHTML = Array.from({ length: ref }, (_, i) => `<i${i < score ? ' class="on"' : ''}></i>`).join('');
+  }
   show('result');
   speak(ok ? `${t('resultTitle')(r.stands)}. ${t('bravo')}` : t('notSeen'));
 }

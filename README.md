@@ -1,4 +1,4 @@
-# Sit-to-stand check (MVP 0.3)
+# Independ: sit-to-stand check (MVP 0.4)
 
 A phone web app for older adults and Spitex visits. The phone camera and an on-device pose model (MediaPipe Pose Landmarker) watch the person; simple rules count and time the movements. No video is recorded or sent.
 
