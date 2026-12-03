@@ -141,6 +141,7 @@
     <p class="ex" id="resNext"></p>
   </div>
   <p id="resTip" class="tip" hidden></p>
+  <p id="resDebug" class="note" hidden></p>
   <div class="grow"></div>
   <button id="againBtn" class="big" data-t="again"></button>
 </section>
@@ -159,6 +160,7 @@ const LIB_URL = local('lib') ?? `https://cdn.jsdelivr.net/npm/@mediapipe/tasks-v
 const WASM_URL = local('wasm') ?? `https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@${MP_VERSION}/wasm`;
 const MODEL_URL = local('model') ?? 'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task';
 const FORCE_CPU = params.get('delegate') === 'CPU';
+const DEBUG = params.get('debug') === '1'; // adds the measured numbers under the result
 const SEATED_HOLD_MS = 1500; // seated and fully visible this long before the countdown starts
 
 // ------------------------------------------------------------ words
@@ -590,6 +592,8 @@ function showResult() {
     $('resRef').textContent = t(score < ref ? 'refBelow' : 'refOk');
     $('resDots').innerHTML = Array.from({ length: ref }, (_, i) => `<i${i < score ? ' class="on"' : ''}></i>`).join('');
   }
+  $('resDebug').hidden = !DEBUG;
+  $('resDebug').textContent = `hip swing ${r.hipSwing ?? '–'} · tracking ${Math.round((r.quality ?? 0) * 100)}% · ${app.perf.frames} frames · ${app.delegate}`;
   show('result');
   speak(ok ? `${t('resultTitle')(r.stands)}. ${t('bravo')}` : t('notSeen'));
 }

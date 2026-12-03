@@ -183,25 +183,22 @@ test('chair stand is not reliable when tracking drops too often', () => {
   assert.equal(r.reliable, false);
 });
 
-// What went wrong at the first field demo: the camera faced the person and she did not
-// straighten her knees fully, so the knee angle never passed 160 degrees and nothing counted.
-function runChairHips({ kneeAt, riseAt, torso = 0.2 }) {
+// Field failures this covers: (1) camera facing an older adult whose knees never read as straight,
+// so nothing counted; (2) a fixed seat height taken from one bad frame, so 2 of 15 stands counted.
+function runChairHips({ kneeAt = () => 135, riseAt, torsoAt = () => 0.2, shiftAt = () => 0 }) {
   const test = new L.ChairStandTest();
   test.start(0);
   let result = null;
   for (const t of frameTimes(0, 31000)) {
-    result = test.update(feat({ kneeAngle: kneeAt(t), hipY: 0.6 - riseAt(t) * torso, torsoLen: torso }), t) ?? result;
+    const dy = shiftAt(t); // the whole picture moving, as with a hand-held phone
+    const feet = baseFeet();
+    for (const k of Object.keys(feet)) feet[k] = { ...feet[k], y: feet[k].y + dy };
+    result = test.update(feat({ kneeAngle: kneeAt(t), hipY: 0.6 + dy - riseAt(t) * 0.2, torsoLen: torsoAt(t), feet }), t) ?? result;
     if (result) break;
   }
   return result;
 }
 const hipCycle = (t, T = 3000, top = 0.85) => (top / 2) * (1 - Math.cos((2 * Math.PI * t) / T));
-
-test('chair stand applies the halfway rule from the hips too', () => {
-  const r = runChairHips({ kneeAt: () => 135, riseAt: (t) => hipCycle(t, 30000 / 9.3) }); // 9 full stands, the 10th past halfway
-  assert.equal(r.stands, 10);
-  assert.equal(r.partialStandCounted, true);
-});
 
 test('chair stand counts from the hips when the knees never read as straight', () => {
   const rnd = noise(7);
@@ -209,19 +206,42 @@ test('chair stand counts from the hips when the knees never read as straight', (
   assert.equal(r.stands, 10);
 });
 
-test('chair stand does not count twice when the knee angle jumps around', () => {
-  const rnd = noise(11);
-  const r = runChairHips({ kneeAt: () => 135 + 60 * rnd(), riseAt: (t) => hipCycle(t) });
+test('chair stand counts 15 fast stands', () => {
+  const r = runChairHips({ riseAt: (t) => hipCycle(t, 2000) });
+  assert.equal(r.stands, 15);
+});
+
+test('chair stand keeps counting after bad frames (hips far too low, torso far too long)', () => {
+  const r = runChairHips({
+    riseAt: (t) => (t > 4400 && t < 4500 ? -0.8 : hipCycle(t, 2000)),
+    torsoAt: (t) => (t > 7000 && t < 7100 ? 0.6 : 0.2),
+  });
+  assert.ok(Math.abs(r.stands - 15) <= 1, `counted ${r.stands}`);
+});
+
+test('chair stand counts small stands (hips rise half a torso)', () => {
+  const r = runChairHips({ riseAt: (t) => hipCycle(t, 3000, 0.5) });
   assert.equal(r.stands, 10);
 });
 
-test('chair stand counts nothing when the person only leans or shifts on the seat', () => {
-  const r = runChairHips({ kneeAt: () => 100, riseAt: (t) => 0.15 * Math.sin((2 * Math.PI * t) / 2000) ** 2 });
-  assert.equal(r.stands, 0);
+test('chair stand counts the same with a hand-held phone that drifts', () => {
+  const r = runChairHips({ riseAt: (t) => hipCycle(t), shiftAt: (t) => 0.1 * Math.sin(t / 2500) });
+  assert.equal(r.stands, 10);
 });
 
-test('chair stand does not count a half rise', () => {
-  const r = runChairHips({ kneeAt: () => 120, riseAt: (t) => hipCycle(t, 3000, 0.45) });
+test('chair stand counts when the person starts standing', () => {
+  const r = runChairHips({ riseAt: (t) => 0.85 - hipCycle(t) });
+  assert.ok(r.stands >= 9 && r.stands <= 10, `counted ${r.stands}`);
+});
+
+test('chair stand applies the halfway rule from the hips too', () => {
+  const r = runChairHips({ riseAt: (t) => hipCycle(t, 30000 / 9.2) }); // 9 full stands, the 10th past halfway
+  assert.equal(r.stands, 10);
+  assert.equal(r.partialStandCounted, true);
+});
+
+test('chair stand counts nothing when the person only leans or shifts on the seat', () => {
+  const r = runChairHips({ kneeAt: () => 100, riseAt: (t) => 0.2 * Math.sin((2 * Math.PI * t) / 2000) ** 2 });
   assert.equal(r.stands, 0);
 });
 

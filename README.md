@@ -25,7 +25,7 @@ Safety: a sturdy chair against a wall, someone always next to the person, and on
 ## How the simple screen decides
 
 - **Start:** whole body in view and seated (knee angle under 115°) for 1.5 s, then "3, 2, 1, go". **Start now** skips the wait.
-- **Count:** one stand each time the hips rise 60% of the torso length above the seat, then come back down to 25%. This works from any camera angle and for people who do not straighten their knees fully. At 30 s, a stand that is more than halfway up counts (CDC rule).
+- **Count:** one stand each time the hips go up by 35% of the torso length from their last low point, then come back down by as much. Hip height is measured above the ankles, so it works from any camera angle, with a hand-held phone, and for people who do not straighten their knees fully. At 30 s, a stand that is more than halfway up counts (CDC rule). Add `?debug=1` to the link to see the measured hip travel under the result.
 - **No guessing:** if fewer than 80% of the frames were usable, it shows "?" and asks to try again.
 - **Reference:** the CDC number of stands for that age and sex, and whether the result is below it or within it. It is a reference, not a diagnosis.
 - **Next exercise** (3 times a week, from the Otago programme): 0 stands → stand up with both hands, 5 times; below the reference → with one hand, 5 times; at or above it → without hands, 10 times.
@@ -58,7 +58,7 @@ Double-clicking the HTML file does not work: the browser blocks the code from lo
 | `index.html` | Simple screen for user tests (chair stand only) |
 | `nurse.html` | Full nurse version: camera or video file, 3 tests, report, levels, JSON export |
 | `logic.js` | The rules, shared by both pages: features, 1€ filter, framing check, the three test state machines, CDC references, level proposals |
-| `test/logic.test.mjs` | 26 unit tests on synthetic movements |
+| `test/logic.test.mjs` | 29 unit tests on synthetic movements |
 | `tools/e2e_simple.py` | Headless Chrome smoke test of the simple screen (no clip needed) |
 | `tools/e2e_fake_camera.py` | Headless Chrome run of the nurse version with a recorded clip as the camera |
 | `samples/last_visit_example.json` | Made-up previous session for the nurse version |
@@ -71,7 +71,7 @@ Every threshold is in `CONFIG` at the top of `logic.js`:
 
 | Setting | Default | Meaning |
 | --- | --- | --- |
-| `chairStand.hipUpRatio` / `hipDownRatio` | 0.6 / 0.25 | Hip rise above the seat, as a share of torso length, that counts as standing / seated |
+| `chairStand.hipSwingRatio` | 0.35 | How far the hips must go up from their last low point (and back down from their last high point), as a share of torso length, to count one stand |
 | `chairStand.standAboveDeg` / `sitBelowDeg` | 160° / 115° | Knee angle used only when the hips cannot be measured |
 | `chairStand.armsAwayRatio` | 0.9 | Wrist distance from the chest, as a share of torso length, that flags the arms |
 | `balance.moveRatio` / `moveMinMs` | 0.08 / 250 ms | Foot displacement (share of leg length) and how long it must last to end a balance stage |
