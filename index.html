@@ -164,7 +164,7 @@
 
 <script type="module">
 import * as L from './logic.js?v=6'; // change the number with every logic.js change, so phones do not keep an old copy
-const VERSION = 'v6';
+const VERSION = 'v7';
 const SWING_DEFAULT = L.CONFIG.chairStand.hipSwingRatio;
 
 // ------------------------------------------------------------ settings
@@ -323,14 +323,43 @@ function showSwing() {
 }
 
 // ------------------------------------------------------------ voice
+// Phones ship several voices per language; the default one is often the most robotic.
+// Pick the most natural one available: neural / enhanced voices first, then a regional match.
+const voiceCache = {};
+function pickVoice(lang) {
+  if (voiceCache[lang]) return voiceCache[lang];
+  let voices = [];
+  try { voices = speechSynthesis.getVoices(); } catch {}
+  const base = VOICE[lang].slice(0, 2).toLowerCase();
+  const score = (v) => {
+    const l = (v.lang || '').replace('_', '-').toLowerCase();
+    if (!l.startsWith(base)) return -1;
+    const n = v.name.toLowerCase();
+    let s = 0;
+    if (/natural|neural|premium|enhanced|améliorée|siri/.test(n)) s += 50;
+    if (/google|online/.test(n)) s += 30;
+    if (/compact|espeak|eloquence/.test(n)) s -= 40;
+    if (/^(eddy|flo|grandma|grandpa|reed|rocko|sandy|shelley|albert|bahh|bells|boing|bubbles|cellos|jester|organ|superstar|trinoids|whisper|wobble|zarvox|bad news|good news|junior|ralph|fred|kathy)\b/.test(n)) s -= 60; // novelty voices
+    if (l === VOICE[lang].toLowerCase()) s += 10;
+    else if (l === (base === 'fr' ? 'fr-fr' : 'en-gb')) s += 8;
+    if (v.localService) s += 2;
+    return s;
+  };
+  const best = voices.map((v) => [score(v), v]).filter(([s]) => s >= 0).sort((a, b) => b[0] - a[0])[0];
+  if (best) voiceCache[lang] = best[1];
+  return best ? best[1] : null;
+}
+try { speechSynthesis.addEventListener('voiceschanged', () => { for (const k of Object.keys(voiceCache)) delete voiceCache[k]; }); } catch {}
 function speak(text, onEnd) {
   let finished = false;
   const done = () => { if (!finished) { finished = true; onEnd?.(); } };
   try {
     if (!text || !('speechSynthesis' in window)) { if (onEnd) setTimeout(done, 1200); return; }
     const u = new SpeechSynthesisUtterance(text);
-    u.lang = VOICE[app.lang];
-    u.rate = 0.92;
+    const voice = pickVoice(app.lang);
+    if (voice) u.voice = voice;
+    u.lang = voice?.lang || VOICE[app.lang];
+    u.rate = 0.95;
     u.onend = done;
     u.onerror = done;
     if (speechSynthesis.speaking || speechSynthesis.pending) speechSynthesis.cancel();
@@ -631,7 +660,7 @@ function showResult() {
   }
   $('resDebug').hidden = !DEBUG;
   showSwing();
-  $('resDebug').textContent = `${VERSION} · threshold ${L.CONFIG.chairStand.hipSwingRatio} · hip swing ${r.hipSwing ?? '–'} · tracking ${Math.round((r.quality ?? 0) * 100)}% · ${app.perf.frames} frames · ${app.delegate}`;
+  $('resDebug').textContent = `${VERSION} · voice ${pickVoice(app.lang)?.name ?? 'default'} · threshold ${L.CONFIG.chairStand.hipSwingRatio} · hip swing ${r.hipSwing ?? '–'} · tracking ${Math.round((r.quality ?? 0) * 100)}% · ${app.perf.frames} frames · ${app.delegate}`;
   show('result');
   speak(ok ? `${t('resultTitle')(r.stands)}. ${t('bravo')}` : t('notSeen'));
 }
