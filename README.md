@@ -67,6 +67,8 @@ Double-clicking the HTML file does not work: the browser blocks the code from lo
 
 ## Tuning
 
+The hip threshold can be changed on the phone: **Réglage / Setting** at the bottom of the start screen (0.15 to 0.60, kept on that phone). After a test it also shows how far the hips moved.
+
 Every threshold is in `CONFIG` at the top of `logic.js`:
 
 | Setting | Default | Meaning |

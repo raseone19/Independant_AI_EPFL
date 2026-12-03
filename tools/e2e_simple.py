@@ -38,6 +38,12 @@ def main():
             page.click(f"[data-lang={lang}]")
             report["steps"][f"title_{lang}"] = page.inner_text("h1")
         page.screenshot(path=str(out / "1_start.png"), full_page=True)
+        page.click(".tune summary")
+        page.fill("#swing", "0.25"); page.dispatch_event("#swing", "input")
+        report["steps"]["swing"] = page.evaluate("() => [document.getElementById('swingVal').textContent, JSON.parse(localStorage.getItem('sit-to-stand-swing'))]")
+        page.screenshot(path=str(out / "1_setting.png"), full_page=True)
+        page.click("#swingReset")
+        report["steps"]["swing_reset"] = page.inner_text("#swingVal")
         page.select_option("#age", "75-79"); page.select_option("#sex", "F")
         for name, r in (("below", result(7, arms=True)), ("within", result(12)), ("zero", result(0)), ("not_seen", result(0, reliable=False))):
             page.evaluate("(r) => window.__app.showResultFor(r)", r)
