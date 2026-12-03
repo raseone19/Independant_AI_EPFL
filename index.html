@@ -106,6 +106,7 @@
   <div class="grow"></div>
   <button id="startBtn" class="big" data-t="start"></button>
   <p class="note" data-t="privacy"></p>
+  <p class="note" id="version"></p>
 </section>
 
 <!-- 2. Camera -->
@@ -147,7 +148,8 @@
 </section>
 
 <script type="module">
-import * as L from './logic.js';
+import * as L from './logic.js?v=5'; // change the number with every logic.js change, so phones do not keep an old copy
+const VERSION = 'v5';
 
 // ------------------------------------------------------------ settings
 const MP_VERSION = '1.2.3';
@@ -593,7 +595,7 @@ function showResult() {
     $('resDots').innerHTML = Array.from({ length: ref }, (_, i) => `<i${i < score ? ' class="on"' : ''}></i>`).join('');
   }
   $('resDebug').hidden = !DEBUG;
-  $('resDebug').textContent = `hip swing ${r.hipSwing ?? '–'} · tracking ${Math.round((r.quality ?? 0) * 100)}% · ${app.perf.frames} frames · ${app.delegate}`;
+  $('resDebug').textContent = `${VERSION} · hip swing ${r.hipSwing ?? '–'} · tracking ${Math.round((r.quality ?? 0) * 100)}% · ${app.perf.frames} frames · ${app.delegate}`;
   show('result');
   speak(ok ? `${t('resultTitle')(r.stands)}. ${t('bravo')}` : t('notSeen'));
 }
@@ -609,6 +611,7 @@ $('startBtn').addEventListener('click', start);
 $('stopBtn').addEventListener('click', cancel);
 $('againBtn').addEventListener('click', start);
 setLang(initialLang());
+$('version').textContent = VERSION;
 
 $('goBtn').addEventListener('click', () => { if (app.phase === 'waiting') startCountdown(); });
 app.showResultFor = (r) => { app.result = r; showResult(); }; // test hook (tools/e2e_simple.py)
