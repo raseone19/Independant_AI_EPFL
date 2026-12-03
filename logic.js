@@ -34,6 +34,10 @@ export const CONFIG = {
     durationMs: 30000,
     sitBelowDeg: 115, // knee angle under this = seated
     standAboveDeg: 160, // knee angle over this = full stand
+    // Hip rise, as a share of torso length, measured from the lowest (seated) hip position.
+    // Works from any camera angle and for people who do not straighten the knees fully.
+    hipUpRatio: 0.6, // hips this far above the seat = standing
+    hipDownRatio: 0.25, // hips back this close to the seat = seated
     armsAwayRatio: 0.9, // wrist to shoulder-midpoint distance / torso length
     armsAwayMinMs: 400,
   },
@@ -319,8 +323,9 @@ function qualityOf(frames, good, q) {
 // ---------------------------------------------------------------- 30-second chair stand
 
 /**
- * CDC STEADI 30-second chair stand. Counts full stands with hysteresis on the
- * knee angle, applies the "more than halfway up at 30 s counts" rule, tracks
+ * CDC STEADI 30-second chair stand. Counts full stands from how far the hips
+ * rise above the seat (the knee angle is only used when the hips cannot be
+ * measured). Applies the "more than halfway up at 30 s counts" rule, tracks
  * trunk lean and flags wrists leaving the chest (possible use of the arms).
  */
 export class ChairStandTest {
@@ -334,6 +339,7 @@ export class ChairStandTest {
       t0: t, lastT: t, phase: null, count: 0, standTimes: [], leanMax: 0, leanCycleMax: 0,
       leanPerStand: [], armsMs: 0, armsSuspected: false, frames: 0, good: 0,
       prevAngle: NaN, partial: false, done: false, result: null,
+      hipLow: -Infinity, torso: 0, prevRise: NaN,
     });
   }
 
@@ -352,18 +358,29 @@ export class ChairStandTest {
     if (f && f.ok && Number.isFinite(f.kneeAngle)) {
       this.good++;
       const a = f.kneeAngle;
-      if (this.phase === null) this.phase = a >= c.standAboveDeg ? 'up' : 'down';
+      // Hip rise above the lowest position seen so far (image y grows downward).
+      let rise = NaN;
+      if (Number.isFinite(f.hipY) && f.torsoLen > 0) {
+        this.hipLow = Math.max(this.hipLow, f.hipY);
+        this.torso = Math.max(this.torso, f.torsoLen);
+        rise = (this.hipLow - f.hipY) / this.torso;
+      }
+      // The hips decide: the knee angle is noisy when the camera faces the person.
+      const byHips = Number.isFinite(rise);
+      const isUp = byHips ? rise >= c.hipUpRatio : a >= c.standAboveDeg;
+      const isDown = byHips ? rise <= c.hipDownRatio : a <= c.sitBelowDeg;
+      if (this.phase === null) this.phase = isUp ? 'up' : 'down';
       if (Number.isFinite(f.trunkLeanDeg)) {
         this.leanCycleMax = Math.max(this.leanCycleMax, f.trunkLeanDeg);
         this.leanMax = Math.max(this.leanMax, f.trunkLeanDeg);
       }
-      if (this.phase === 'down' && a >= c.standAboveDeg) {
+      if (this.phase === 'down' && isUp) {
         this.phase = 'up';
         this.count++;
         this.standTimes.push(el);
         this.leanPerStand.push(this.leanCycleMax);
         this.leanCycleMax = 0;
-      } else if (this.phase === 'up' && a <= c.sitBelowDeg) {
+      } else if (this.phase === 'up' && isDown) {
         this.phase = 'down';
       }
       if (Number.isFinite(f.wristsAwayRatio) && f.wristsAwayRatio > c.armsAwayRatio) {
@@ -374,13 +391,18 @@ export class ChairStandTest {
       }
       if (el >= c.durationMs) {
         const halfway = (c.sitBelowDeg + c.standAboveDeg) / 2;
-        if (this.phase === 'down' && a >= halfway && Number.isFinite(this.prevAngle) && a > this.prevAngle) {
+        const hipHalfway = (c.hipDownRatio + c.hipUpRatio) / 2;
+        const halfUp = byHips
+          ? rise >= hipHalfway && rise > this.prevRise
+          : a >= halfway && Number.isFinite(this.prevAngle) && a > this.prevAngle;
+        if (this.phase === 'down' && halfUp) {
           this.count++;
           this.partial = true;
         }
         return this._finish();
       }
       this.prevAngle = a;
+      this.prevRise = rise;
     } else if (el >= c.durationMs) {
       return this._finish();
     }

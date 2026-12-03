@@ -1,10 +1,10 @@
-# Sit-to-stand check (MVP 0.2)
+# Sit-to-stand check (MVP 0.3)
 
 A phone web app for older adults and Spitex visits. The phone camera and an on-device pose model (MediaPipe Pose Landmarker) watch the person; simple rules count and time the movements. No video is recorded or sent.
 
 Two pages:
 
-- **`index.html`, the simple screen for user tests.** One exercise, the 30-second chair stand. Spoken guidance in French, German, Italian, English or Spanish, a hands-free start once the person is seated and fully in view, a big counter that also counts out loud, then the result and the next exercise. Hidden team notes log each session for the test.
+- **`index.html`, the simple screen.** One exercise, the 30-second chair stand. Spoken guidance in French or English, age, sex and camera set on the start screen, a hands-free start once the person is seated and fully in view (or the **Start now** button), a big counter that also counts out loud, then the result, the reference for that age and sex, and the next exercise.
 - **`nurse.html`, the full nurse version.** Timed Up and Go, 30-second chair stand and 4-stage balance, a report with CDC references and the trend against the last visit, proposed exercise levels and a session JSON.
 
 ## Live app
@@ -13,27 +13,22 @@ Two pages:
 
 The camera needs HTTPS, which GitHub Pages provides. To turn Pages on once: make the repo public (or use GitHub Pro), then **Settings > Pages**, Source "Deploy from a branch", branch `main`, folder `/ (root)`, Save. Every push to `main` updates the live app.
 
-## Running a user test with the simple screen
+## Running a test with the simple screen
 
-Before the test day, everyone running it reads the team sheet in the app: **For the team > How the app decides**, or directly https://raseone19.github.io/Independant_AI_EPFL/#how. It lists the possible results for the age band and sex that are set, what the person sees in each case, and the CDC reference table.
-
-1. Open the link on the phone and tap the person's language.
-2. Open **For the team** and set the age band and sex. They are only used for the suggested exercise and never shown to the person.
-3. Give the phone to the person and ask them to place it so it sees them. This is the setup task: note whether they need help.
-4. They tap **Start** and sit down. The app says what to do, starts by itself, counts out loud for 30 s and shows the result.
-5. Count the stands by hand at the same time. On the result screen open **Team notes**: enter your count, tick "Needed help to place the phone" if so, add notes, **Save**.
-6. After the last person: **For the team > Export results (CSV)**. Each phone keeps its own sessions.
+1. Open the link on the phone. Set the person's age band and sex, and the camera (front if the person places the phone, back if you film them).
+2. Place the phone so it sees the whole body: upright, 2 to 3 metres away, a little to the side.
+3. Tap **Start**. The person sits down, arms crossed on the chest. The app starts by itself; if it does not, tap **Start now**.
+4. It counts out loud for 30 s. Count the stands by hand at the same time and note both numbers.
 
 Safety: a sturdy chair against a wall, someone always next to the person, and only the chair stand.
 
 ## How the simple screen decides
 
-The team sheet in the app (**How the app decides**) explains the same rule. It is built from the code's own numbers, so it stays in step with what the app does. After each test, **Team notes** says which level was suggested and why.
-
-- **Start:** whole body in view and seated (knee angle under 115°) for 1.5 s, then "3, 2, 1, go".
-- **Count:** one stand each time the knee straightens past 160°. At 30 s, a stand that is more than halfway up counts (CDC rule).
+- **Start:** whole body in view and seated (knee angle under 115°) for 1.5 s, then "3, 2, 1, go". **Start now** skips the wait.
+- **Count:** one stand each time the hips rise 60% of the torso length above the seat, then come back down to 25%. This works from any camera angle and for people who do not straighten their knees fully. At 30 s, a stand that is more than halfway up counts (CDC rule).
 - **No guessing:** if fewer than 80% of the frames were usable, it shows "?" and asks to try again.
-- **Next exercise** (3 times a week, from the Otago programme): 0 stands → stand up with both hands, 5 times; below the CDC reference for age and sex → with one hand, 5 times; at or above it → without hands, 10 times.
+- **Reference:** the CDC number of stands for that age and sex, and whether the result is below it or within it. It is a reference, not a diagnosis.
+- **Next exercise** (3 times a week, from the Otago programme): 0 stands → stand up with both hands, 5 times; below the reference → with one hand, 5 times; at or above it → without hands, 10 times.
 - **Arms:** if the wrists leave the chest, the result adds a tip to keep the arms crossed.
 
 ## Working on it as a team
@@ -63,8 +58,9 @@ Double-clicking the HTML file does not work: the browser blocks the code from lo
 | `index.html` | Simple screen for user tests (chair stand only) |
 | `nurse.html` | Full nurse version: camera or video file, 3 tests, report, levels, JSON export |
 | `logic.js` | The rules, shared by both pages: features, 1€ filter, framing check, the three test state machines, CDC references, level proposals |
-| `test/logic.test.mjs` | 21 unit tests on synthetic movements |
-| `tools/e2e_simple.py`, `tools/e2e_fake_camera.py` | Headless Chrome runs of each page with a recorded clip as the camera |
+| `test/logic.test.mjs` | 26 unit tests on synthetic movements |
+| `tools/e2e_simple.py` | Headless Chrome smoke test of the simple screen (no clip needed) |
+| `tools/e2e_fake_camera.py` | Headless Chrome run of the nurse version with a recorded clip as the camera |
 | `samples/last_visit_example.json` | Made-up previous session for the nurse version |
 | `api/` | Test API (FastAPI + SQLite): data entry, queries, webhooks to a mock Spitex system, FHIR export. Fake data only. See `api/README.md` |
 | `.devcontainer/` | Lets the repo open in GitHub Codespaces with the API's packages installed |
@@ -75,7 +71,8 @@ Every threshold is in `CONFIG` at the top of `logic.js`:
 
 | Setting | Default | Meaning |
 | --- | --- | --- |
-| `chairStand.standAboveDeg` / `sitBelowDeg` | 160° / 115° | Knee angle that counts as standing / seated |
+| `chairStand.hipUpRatio` / `hipDownRatio` | 0.6 / 0.25 | Hip rise above the seat, as a share of torso length, that counts as standing / seated |
+| `chairStand.standAboveDeg` / `sitBelowDeg` | 160° / 115° | Knee angle used only when the hips cannot be measured |
 | `chairStand.armsAwayRatio` | 0.9 | Wrist distance from the chest, as a share of torso length, that flags the arms |
 | `balance.moveRatio` / `moveMinMs` | 0.08 / 250 ms | Foot displacement (share of leg length) and how long it must last to end a balance stage |
 | `tug.walkMinRatio` / `seatedHoldMs` | 0.8 / 300 ms | Sideways hip travel needed, and seated time needed, before the TUG timer stops |

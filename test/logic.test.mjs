@@ -140,12 +140,13 @@ test('framingCheck reasons and FramingGate hold time', () => {
 
 // ------------------------------------------------------------ chair stand
 
+// Hips not measured here, so these runs check the knee-angle fallback.
 function runChair(angleAt, { okAt = () => true, wristsAt = () => 0.4 } = {}) {
   const test = new L.ChairStandTest();
   test.start(0);
   let result = null;
   for (const t of frameTimes(0, 31000)) {
-    const f = okAt(t) ? feat({ kneeAngle: angleAt(t), wristsAwayRatio: wristsAt(t), trunkLeanDeg: 35 }) : { ok: false };
+    const f = okAt(t) ? feat({ kneeAngle: angleAt(t), hipY: NaN, wristsAwayRatio: wristsAt(t), trunkLeanDeg: 35 }) : { ok: false };
     result = test.update(f, t) ?? result;
     if (result) break;
   }
@@ -180,6 +181,48 @@ test('chair stand is not reliable when tracking drops too often', () => {
   const sine = (t) => 132.5 - 42.5 * Math.cos((2 * Math.PI * t) / 3000);
   const r = runChair(sine, { okAt: (t) => Math.floor(t / 1000) % 3 !== 0 }); // 1 s lost every 3 s
   assert.equal(r.reliable, false);
+});
+
+// What went wrong at the first field demo: the camera faced the person and she did not
+// straighten her knees fully, so the knee angle never passed 160 degrees and nothing counted.
+function runChairHips({ kneeAt, riseAt, torso = 0.2 }) {
+  const test = new L.ChairStandTest();
+  test.start(0);
+  let result = null;
+  for (const t of frameTimes(0, 31000)) {
+    result = test.update(feat({ kneeAngle: kneeAt(t), hipY: 0.6 - riseAt(t) * torso, torsoLen: torso }), t) ?? result;
+    if (result) break;
+  }
+  return result;
+}
+const hipCycle = (t, T = 3000, top = 0.85) => (top / 2) * (1 - Math.cos((2 * Math.PI * t) / T));
+
+test('chair stand applies the halfway rule from the hips too', () => {
+  const r = runChairHips({ kneeAt: () => 135, riseAt: (t) => hipCycle(t, 30000 / 9.3) }); // 9 full stands, the 10th past halfway
+  assert.equal(r.stands, 10);
+  assert.equal(r.partialStandCounted, true);
+});
+
+test('chair stand counts from the hips when the knees never read as straight', () => {
+  const rnd = noise(7);
+  const r = runChairHips({ kneeAt: () => 135 + 6 * rnd(), riseAt: (t) => hipCycle(t) + 0.02 * rnd() });
+  assert.equal(r.stands, 10);
+});
+
+test('chair stand does not count twice when the knee angle jumps around', () => {
+  const rnd = noise(11);
+  const r = runChairHips({ kneeAt: () => 135 + 60 * rnd(), riseAt: (t) => hipCycle(t) });
+  assert.equal(r.stands, 10);
+});
+
+test('chair stand counts nothing when the person only leans or shifts on the seat', () => {
+  const r = runChairHips({ kneeAt: () => 100, riseAt: (t) => 0.15 * Math.sin((2 * Math.PI * t) / 2000) ** 2 });
+  assert.equal(r.stands, 0);
+});
+
+test('chair stand does not count a half rise', () => {
+  const r = runChairHips({ kneeAt: () => 120, riseAt: (t) => hipCycle(t, 3000, 0.45) });
+  assert.equal(r.stands, 0);
 });
 
 // ------------------------------------------------------------ balance

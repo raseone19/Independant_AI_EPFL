@@ -33,16 +33,9 @@
   .note { font-size: 17px; color: var(--muted); margin: 0; }
   .error { color: #b3261e; font-size: 19px; margin: 0; }
 
-  details.team { width: 100%; text-align: left; background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 12px 16px; font-size: 16px; }
-  details.team summary { cursor: pointer; color: var(--muted); font-size: 16px; }
-  details.team label { display: block; color: var(--muted); margin: 10px 0 4px; font-size: 15px; }
-  details.team input, details.team select, details.team textarea { width: 100%; padding: 10px; border: 1px solid var(--line); border-radius: 10px; background: #fff; font-size: 17px; }
-  details.team .check { display: flex; gap: 10px; align-items: center; }
-  details.team .check input { width: 22px; height: 22px; }
-  details.team .row { display: flex; gap: 10px; } details.team .row > * { flex: 1; min-width: 0; }
-  details.team button { margin-top: 12px; padding: 12px 16px; border-radius: 12px; border: 1px solid var(--line); background: #f1ede6; font-size: 16px; font-weight: 650; cursor: pointer; }
-  details.team .facts { margin: 8px 0 0; color: var(--ink); font-size: 15px; line-height: 1.6; }
-  details.team a { color: var(--accent); }
+  .setup { width: 100%; display: flex; gap: 10px; text-align: left; }
+  .setup label { flex: 1; min-width: 0; color: var(--muted); font-size: 16px; }
+  .setup select { display: block; width: 100%; margin-top: 4px; padding: 12px 10px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); font-size: 19px; }
 
   /* camera screen */
   #camera { position: fixed; inset: 0; background: #000; overflow: hidden; }
@@ -55,40 +48,18 @@
   #msg.ok { background: rgba(26,127,75,.85); }
   #count { position: absolute; inset: 0; z-index: 1; display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 800; font-size: min(40vh, 44vw); text-shadow: 0 4px 32px rgba(0,0,0,.7); pointer-events: none; }
   #bottom { position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; padding: 0 20px max(18px, env(safe-area-inset-bottom)); display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-  #stopBtn { min-height: 64px; padding: 0 26px; border: 0; border-radius: 18px; background: rgba(255,255,255,.94); color: #1d1b18; font-size: 22px; font-weight: 700; cursor: pointer; }
+  #stopBtn, #goBtn { min-height: 64px; padding: 0 26px; border: 0; border-radius: 18px; background: rgba(255,255,255,.94); color: #1d1b18; font-size: 22px; font-weight: 700; cursor: pointer; }
   #timeLeft { color: #fff; font-size: clamp(26px, 6vw, 44px); font-weight: 800; text-shadow: 0 2px 12px rgba(0,0,0,.8); }
   #bar { position: absolute; left: 0; right: 0; bottom: 0; height: 12px; z-index: 3; background: rgba(255,255,255,.18); }
   #barFill { height: 100%; width: 0; background: #34c759; transition: width .2s linear; }
-  #debug { position: absolute; right: 8px; top: 50%; z-index: 3; color: #fff; font: 13px/1.3 ui-monospace, monospace; background: rgba(0,0,0,.5); padding: 4px 6px; border-radius: 6px; }
 
   /* result screen */
   .resultNumber { font-size: clamp(110px, 30vw, 180px); font-weight: 800; line-height: 1; color: var(--accent); margin-top: 8px; }
   .card { width: 100%; background: var(--card); border: 1px solid var(--line); border-radius: 20px; padding: 18px 20px; text-align: left; }
   .card .label { color: var(--muted); font-size: 18px; margin: 0 0 6px; }
   .card .ex { font-size: clamp(22px, 4.8vw, 28px); font-weight: 650; margin: 0; }
+  .card .ref { font-size: clamp(20px, 4.4vw, 24px); margin: 0; }
   .tip { background: #fff6e6; border: 1px solid #f2d9a8; color: #6b4300; border-radius: 16px; padding: 12px 16px; font-size: 19px; width: 100%; text-align: left; margin: 0; }
-
-  /* team sheet: how the app decides */
-  .how { text-align: left; align-items: stretch; gap: 12px; }
-  .how h2 { font-size: clamp(28px, 6vw, 38px); line-height: 1.15; margin: 4px 0 0; }
-  .how h3 { font-size: 20px; margin: 16px 0 0; }
-  .how p, .how li { font-size: 17px; margin: 0; }
-  .how .howNote { color: var(--muted); }
-  .how ul { margin: 0; padding-left: 22px; display: grid; gap: 6px; }
-  .how a { color: var(--accent); }
-  #howBody { display: flex; flex-direction: column; gap: 10px; }
-  .back { align-self: flex-start; border: 1px solid var(--line); background: var(--card); border-radius: 999px; padding: 8px 18px; font-size: 17px; cursor: pointer; }
-  .outcomes { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
-  .outcome { display: flex; gap: 14px; align-items: flex-start; background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 12px 14px; }
-  .outcome .badge { flex: 0 0 68px; height: 48px; border-radius: 12px; background: #e9f0fd; color: var(--accent); display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 21px; }
-  .outcome.muted .badge { background: #f1ede6; color: var(--muted); }
-  .outcome .oTitle { font-weight: 700; font-size: 18px; }
-  .outcome .oWhen { color: var(--muted); font-size: 16px; }
-  .outcome .oShows { font-size: 16px; margin-top: 4px; }
-  .refTable { width: 100%; border-collapse: collapse; background: var(--card); border: 1px solid var(--line); font-size: 16px; }
-  .refTable th, .refTable td { padding: 7px 12px; border-bottom: 1px solid var(--line); text-align: left; }
-  .refTable thead th { color: var(--muted); font-weight: 600; }
-  .refTable td.cur { background: #e9f0fd; color: var(--accent); font-weight: 800; }
 </style>
 </head>
 <body>
@@ -97,10 +68,7 @@
 <section id="start" class="page">
   <div class="langs" role="group" aria-label="Langue / Language">
     <button class="lang" data-lang="fr">Français</button>
-    <button class="lang" data-lang="de">Deutsch</button>
-    <button class="lang" data-lang="it">Italiano</button>
     <button class="lang" data-lang="en">English</button>
-    <button class="lang" data-lang="es">Español</button>
   </div>
   <h1 data-t="title"></h1>
   <p class="lead" data-t="subtitle"></p>
@@ -109,22 +77,15 @@
     <li><span class="n">2</span><span data-t="step2"></span></li>
     <li><span class="n">3</span><span data-t="step3"></span></li>
   </ol>
+  <div class="setup">
+    <label><span data-t="age"></span><select id="age"></select></label>
+    <label><span data-t="sex"></span><select id="sex"><option value="F" data-t="woman"></option><option value="M" data-t="man"></option></select></label>
+    <label><span data-t="cam"></span><select id="cam"><option value="user" data-t="front"></option><option value="environment" data-t="back"></option></select></label>
+  </div>
   <button id="startBtn" class="big" data-t="start"></button>
   <p id="startError" class="error" hidden></p>
   <p class="note" data-t="privacy"></p>
 
-  <details class="team">
-    <summary>For the team</summary>
-    <div class="row">
-      <div><label for="age">Age band</label><select id="age"></select></div>
-      <div><label for="sex">Sex</label><select id="sex"><option value="F">F</option><option value="M">M</option></select></div>
-      <div><label for="cam">Camera</label><select id="cam"><option value="user">Front</option><option value="environment">Back</option></select></div>
-    </div>
-    <button id="howBtn" type="button">How the app decides</button>
-    <p class="facts" id="sessionsInfo"></p>
-    <button id="exportBtn" type="button">Export results (CSV)</button>
-    <p class="facts">Full nurse version (3 tests and report): <a href="./nurse.html">nurse.html</a></p>
-  </details>
 </section>
 
 <!-- 2. Camera -->
@@ -135,10 +96,10 @@
   <div id="count"></div>
   <div id="bottom">
     <button id="stopBtn" data-t="stop"></button>
+    <button id="goBtn" data-t="startNow" hidden></button>
     <div id="timeLeft"></div>
   </div>
   <div id="bar"><div id="barFill"></div></div>
-  <div id="debug" hidden></div>
 </section>
 
 <!-- 3. Result -->
@@ -150,31 +111,12 @@
     <p class="label" data-t="nextTitle"></p>
     <p class="ex" id="resNext"></p>
   </div>
+  <div id="resRefCard" class="card">
+    <p class="label" data-t="refTitle"></p>
+    <p class="ref" id="resRef"></p>
+  </div>
   <p id="resTip" class="tip" hidden></p>
   <button id="againBtn" class="big" data-t="again"></button>
-
-  <details class="team" id="teamNotes">
-    <summary>Team notes</summary>
-    <p class="facts" id="resFacts"></p>
-    <button id="howBtn2" type="button">How the app decides</button>
-    <div class="row">
-      <div><label for="handCount">Hand count</label><input id="handCount" type="number" min="0" max="60" inputmode="numeric" /></div>
-      <div><label class="check" style="margin-top:34px"><input id="neededHelp" type="checkbox" /> Needed help to place the phone</label></div>
-    </div>
-    <label for="notes">Notes</label>
-    <textarea id="notes" rows="2" placeholder="Quotes, problems, ideas"></textarea>
-    <button id="saveBtn" type="button">Save</button>
-    <span id="saveMsg" class="facts"></span>
-  </details>
-</section>
-
-<!-- 4. Team sheet: possible results and how the app decides (English, never shown to participants) -->
-<section id="how" class="page how" lang="en" hidden>
-  <button class="back" type="button">‹ Back</button>
-  <h2>How the app decides</h2>
-  <p class="howNote">For the team. Participants never see this page.</p>
-  <div id="howBody"></div>
-  <button class="back" type="button">‹ Back</button>
 </section>
 
 <script type="module">
@@ -191,9 +133,7 @@ const LIB_URL = local('lib') ?? `https://cdn.jsdelivr.net/npm/@mediapipe/tasks-v
 const WASM_URL = local('wasm') ?? `https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@${MP_VERSION}/wasm`;
 const MODEL_URL = local('model') ?? 'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task';
 const FORCE_CPU = params.get('delegate') === 'CPU';
-const DEBUG = params.get('debug') === '1';
 const SEATED_HOLD_MS = 1500; // seated and fully visible this long before the countdown starts
-const STORE_KEY = 'sit-to-stand-sessions';
 
 // ------------------------------------------------------------ words
 const T = {
@@ -203,6 +143,7 @@ const T = {
     step1: 'Une chaise solide sans accoudoirs, contre un mur. Quelqu’un reste à côté de vous.',
     step2: 'Posez le téléphone debout, l’écran vers vous, à 2 ou 3 mètres et un peu sur le côté.',
     step3: 'Appuyez sur Commencer, puis asseyez-vous. Le téléphone vous guide à voix haute.',
+    age: 'Âge', sex: 'Sexe', woman: 'Femme', man: 'Homme', cam: 'Caméra', front: 'Avant', back: 'Arrière',
     start: 'Commencer',
     privacy: 'Rien n’est filmé ni envoyé : l’image reste sur ce téléphone.',
     loading: 'Préparation de la caméra…',
@@ -218,77 +159,19 @@ const T = {
     tenLeft: 'Encore dix secondes',
     stopNow: 'Stop ! Vous pouvez vous reposer.',
     stop: 'Arrêter',
+    startNow: 'Démarrer maintenant',
     resultTitle: (n) => `${n} fois debout en 30 secondes`,
     bravo: 'Bravo, c’est fait !',
+    refTitle: 'Repère pour cet âge et ce sexe :',
+    refOk: (ref) => `${ref} fois ou plus. Ce résultat est dans le repère.`,
+    refBelow: (ref) => `${ref} fois ou plus. Ce résultat est en dessous du repère.`,
     nextTitle: 'Votre exercice, 3 fois par semaine :',
-    levels: ['Se lever en s’aidant des deux mains, 5 fois de suite.', 'Se lever en s’aidant d’une main, 5 fois de suite.', 'Se lever sans les mains, 10 fois de suite.', 'Se lever sans les mains, 2 séries de 10.'],
+    levels: ['Se lever en s’aidant des deux mains, 5 fois de suite.', 'Se lever en s’aidant d’une main, 5 fois de suite.', 'Se lever sans les mains, 10 fois de suite.'],
     armsTip: 'Astuce : gardez les bras croisés sur la poitrine pendant tout le test.',
     notSeen: 'Je ne vous ai pas assez bien vu pour compter.',
     notSeenSub: 'Vérifiez que tout votre corps est dans l’image, puis recommencez.',
     again: 'Recommencer',
     cameraError: 'La caméra ne s’ouvre pas. Autorisez la caméra dans le navigateur, puis réessayez.',
-  },
-  de: {
-    title: 'Vom Stuhl aufstehen',
-    subtitle: 'Ein kurzer Test von 30 Sekunden für Ihre Beine.',
-    step1: 'Ein stabiler Stuhl ohne Armlehnen, an einer Wand. Jemand bleibt neben Ihnen.',
-    step2: 'Stellen Sie das Telefon hochkant auf, Bildschirm zu Ihnen, 2 bis 3 Meter entfernt und etwas seitlich.',
-    step3: 'Tippen Sie auf Starten und setzen Sie sich. Das Telefon führt Sie mit Sprache.',
-    start: 'Starten',
-    privacy: 'Nichts wird aufgenommen oder gesendet: Das Bild bleibt auf diesem Telefon.',
-    loading: 'Die Kamera wird vorbereitet…',
-    no_person: 'Ich sehe Sie noch nicht.',
-    feet_hidden: 'Ich sehe Ihre Füsse nicht. Stellen Sie das Telefon etwas weiter weg.',
-    body_hidden: 'Etwas verdeckt Sie. Machen Sie die Sicht frei.',
-    at_edge: 'Gehen Sie in die Bildmitte.',
-    too_far: 'Stellen Sie das Telefon etwas näher.',
-    sitDown: 'Perfekt, ich sehe Sie. Setzen Sie sich in die Mitte des Stuhls, die Arme vor der Brust gekreuzt.',
-    ready: 'Stehen Sie ganz auf und setzen Sie sich wieder hin, so oft Sie können.',
-    go: 'Los!',
-    keepGoing: 'Weiter so, in Ihrem Tempo!',
-    tenLeft: 'Noch zehn Sekunden',
-    stopNow: 'Stopp! Sie können sich ausruhen.',
-    stop: 'Abbrechen',
-    resultTitle: (n) => `${n}-mal aufgestanden in 30 Sekunden`,
-    bravo: 'Bravo, geschafft!',
-    nextTitle: 'Ihre Übung, 3-mal pro Woche:',
-    levels: ['Mit Hilfe beider Hände aufstehen, 5-mal hintereinander.', 'Mit Hilfe einer Hand aufstehen, 5-mal hintereinander.', 'Ohne Hände aufstehen, 10-mal hintereinander.', 'Ohne Hände aufstehen, 2 Serien zu 10.'],
-    armsTip: 'Tipp: Halten Sie die Arme während des ganzen Tests vor der Brust gekreuzt.',
-    notSeen: 'Ich konnte Sie nicht gut genug sehen, um zu zählen.',
-    notSeenSub: 'Prüfen Sie, ob Ihr ganzer Körper im Bild ist, und versuchen Sie es nochmals.',
-    again: 'Nochmals',
-    cameraError: 'Die Kamera startet nicht. Erlauben Sie die Kamera im Browser und versuchen Sie es erneut.',
-  },
-  it: {
-    title: 'Alzarsi dalla sedia',
-    subtitle: 'Un breve test di 30 secondi per le gambe.',
-    step1: 'Una sedia stabile senza braccioli, contro un muro. Qualcuno resta accanto a lei.',
-    step2: 'Appoggi il telefono in verticale, con lo schermo verso di lei, a 2 o 3 metri e un po’ di lato.',
-    step3: 'Tocchi Inizia e si sieda. Il telefono la guida a voce.',
-    start: 'Inizia',
-    privacy: 'Niente viene registrato o inviato: l’immagine resta su questo telefono.',
-    loading: 'Preparazione della fotocamera…',
-    no_person: 'Non la vedo ancora.',
-    feet_hidden: 'Non vedo i piedi. Allontani un po’ il telefono.',
-    body_hidden: 'Qualcosa la copre. Liberi la vista.',
-    at_edge: 'Si metta al centro dell’immagine.',
-    too_far: 'Avvicini un po’ il telefono.',
-    sitDown: 'Perfetto, la vedo. Si sieda al centro della sedia, con le braccia incrociate sul petto.',
-    ready: 'Si alzi completamente e si risieda, quante più volte possibile.',
-    go: 'Via!',
-    keepGoing: 'Continui così, al suo ritmo!',
-    tenLeft: 'Ancora dieci secondi',
-    stopNow: 'Stop! Può riposarsi.',
-    stop: 'Interrompi',
-    resultTitle: (n) => `${n} volte in piedi in 30 secondi`,
-    bravo: 'Ottimo lavoro!',
-    nextTitle: 'Il suo esercizio, 3 volte a settimana:',
-    levels: ['Alzarsi aiutandosi con entrambe le mani, 5 volte di seguito.', 'Alzarsi aiutandosi con una mano, 5 volte di seguito.', 'Alzarsi senza mani, 10 volte di seguito.', 'Alzarsi senza mani, 2 serie da 10.'],
-    armsTip: 'Consiglio: tenga le braccia incrociate sul petto per tutto il test.',
-    notSeen: 'Non l’ho vista abbastanza bene per contare.',
-    notSeenSub: 'Controlli che tutto il corpo sia nell’immagine e riprovi.',
-    again: 'Ricomincia',
-    cameraError: 'La fotocamera non si apre. Consenta l’accesso alla fotocamera nel browser e riprovi.',
   },
   en: {
     title: 'Sit to stand',
@@ -296,6 +179,7 @@ const T = {
     step1: 'A sturdy chair without armrests, against a wall. Someone stays next to you.',
     step2: 'Stand the phone upright, screen facing you, 2 to 3 metres away and a little to the side.',
     step3: 'Tap Start, then sit down. The phone guides you out loud.',
+    age: 'Age', sex: 'Sex', woman: 'Woman', man: 'Man', cam: 'Camera', front: 'Front', back: 'Back',
     start: 'Start',
     privacy: 'Nothing is recorded or sent: the image stays on this phone.',
     loading: 'Getting the camera ready…',
@@ -311,49 +195,22 @@ const T = {
     tenLeft: 'Ten more seconds',
     stopNow: 'Stop! You can rest now.',
     stop: 'Stop',
+    startNow: 'Start now',
     resultTitle: (n) => `${n} stands in 30 seconds`,
     bravo: 'Well done!',
+    refTitle: 'Reference for this age and sex:',
+    refOk: (ref) => `${ref} times or more. This result is within the reference.`,
+    refBelow: (ref) => `${ref} times or more. This result is below the reference.`,
     nextTitle: 'Your exercise, 3 times a week:',
-    levels: ['Stand up using both hands, 5 times in a row.', 'Stand up using one hand, 5 times in a row.', 'Stand up without your hands, 10 times in a row.', 'Stand up without your hands, 2 sets of 10.'],
+    levels: ['Stand up using both hands, 5 times in a row.', 'Stand up using one hand, 5 times in a row.', 'Stand up without your hands, 10 times in a row.'],
     armsTip: 'Tip: keep your arms crossed on your chest for the whole test.',
     notSeen: 'I couldn’t see you well enough to count.',
     notSeenSub: 'Check that your whole body is in the picture, then try again.',
     again: 'Try again',
     cameraError: 'The camera won’t open. Allow the camera in the browser, then try again.',
   },
-  es: {
-    title: 'Levantarse de la silla',
-    subtitle: 'Una prueba corta de 30 segundos para sus piernas.',
-    step1: 'Una silla firme sin reposabrazos, contra la pared. Alguien se queda a su lado.',
-    step2: 'Ponga el teléfono de pie, con la pantalla hacia usted, a 2 o 3 metros y un poco de lado.',
-    step3: 'Pulse Empezar y siéntese. El teléfono le guía en voz alta.',
-    start: 'Empezar',
-    privacy: 'No se graba ni se envía nada: la imagen se queda en este teléfono.',
-    loading: 'Preparando la cámara…',
-    no_person: 'Todavía no le veo.',
-    feet_hidden: 'No veo sus pies. Aleje un poco el teléfono.',
-    body_hidden: 'Algo le tapa. Despeje la vista.',
-    at_edge: 'Póngase en el centro de la imagen.',
-    too_far: 'Acerque un poco el teléfono.',
-    sitDown: 'Perfecto, le veo. Siéntese en el centro de la silla, con los brazos cruzados sobre el pecho.',
-    ready: 'Levántese del todo y vuelva a sentarse, tantas veces como pueda.',
-    go: '¡Ya!',
-    keepGoing: '¡Siga así, a su ritmo!',
-    tenLeft: 'Diez segundos más',
-    stopNow: '¡Alto! Ya puede descansar.',
-    stop: 'Parar',
-    resultTitle: (n) => `${n} veces de pie en 30 segundos`,
-    bravo: '¡Muy bien, hecho!',
-    nextTitle: 'Su ejercicio, 3 veces por semana:',
-    levels: ['Levantarse ayudándose con las dos manos, 5 veces seguidas.', 'Levantarse ayudándose con una mano, 5 veces seguidas.', 'Levantarse sin las manos, 10 veces seguidas.', 'Levantarse sin las manos, 2 series de 10.'],
-    armsTip: 'Consejo: mantenga los brazos cruzados sobre el pecho durante toda la prueba.',
-    notSeen: 'No le he visto lo bastante bien para contar.',
-    notSeenSub: 'Compruebe que todo su cuerpo sale en la imagen y vuelva a intentarlo.',
-    again: 'Repetir',
-    cameraError: 'La cámara no se abre. Permita la cámara en el navegador y vuelva a intentarlo.',
-  },
 };
-const VOICE = { fr: 'fr-CH', de: 'de-CH', it: 'it-CH', en: 'en-GB', es: 'es-ES' };
+const VOICE = { fr: 'fr-CH', en: 'en-GB' };
 
 // ------------------------------------------------------------ state
 const $ = (id) => document.getElementById(id);
@@ -371,7 +228,7 @@ const app = {
   smoother: new L.FeatureSmoother(), gate: new L.FramingGate(),
   feat: null, framingOk: false, framingReason: 'no_person',
   seatedSince: null, lostSince: null, runner: null, lastCount: 0, tenSaid: false,
-  startTapAt: 0, setupS: null, result: null, saved: false,
+  result: null,
   lastTs: -1, lastVideoTime: -1, timers: [], wakeLock: null, spoken: { key: null, at: 0 },
   perf: { frames: 0, poseFrames: 0, fps: 0, lastTs: null },
 };
@@ -431,7 +288,7 @@ const clearTimers = () => { app.timers.forEach(clearTimeout); app.timers = []; }
 
 // ------------------------------------------------------------ screens
 function show(id) {
-  for (const s of ['start', 'camera', 'result', 'how']) $(s).hidden = s !== id;
+  for (const s of ['start', 'camera', 'result']) $(s).hidden = s !== id;
   window.scrollTo(0, 0);
 }
 
@@ -460,8 +317,8 @@ async function loadModel() {
 async function start() {
   speak(t('loading')); // first words inside the tap: unlocks speech on iPhone
   $('startError').hidden = true;
-  app.startTapAt = performance.now();
-  Object.assign(app, { phase: 'loading', result: null, saved: false, setupS: null, seatedSince: null, lostSince: null, runner: null, lastCount: 0, tenSaid: false, spoken: { key: null, at: 0 } });
+  Object.assign(app, { phase: 'loading', result: null, seatedSince: null, lostSince: null, runner: null, lastCount: 0, tenSaid: false, spoken: { key: null, at: 0 } });
+  $('goBtn').hidden = true;
   $('count').textContent = '';
   $('timeLeft').textContent = '';
   $('barFill').style.width = '0';
@@ -484,6 +341,7 @@ async function start() {
     app.perf = { frames: 0, poseFrames: 0, fps: 0, lastTs: null };
     app.running = true;
     app.phase = 'waiting';
+    $('goBtn').hidden = false; // manual start, in case the app does not see the person sit down
     scheduleNext();
   } catch (e) {
     console.error(e);
@@ -552,10 +410,6 @@ function processFrame(meta) {
   if (lm) p.poseFrames++;
   if (p.lastTs !== null) p.fps = p.fps ? p.fps * 0.9 + (1000 / Math.max(1, ts - p.lastTs)) * 0.1 : 1000 / Math.max(1, ts - p.lastTs);
   p.lastTs = ts;
-  if (DEBUG) {
-    $('debug').hidden = false;
-    $('debug').textContent = `${Math.round(p.fps)} fps · ${app.delegate}\nknee ${feat?.kneeAngle ? Math.round(feat.kneeAngle) : '–'}° · ${framing.reason}`;
-  }
 
   draw(lm);
   step(feat, framing, ts);
@@ -637,8 +491,8 @@ function step(feat, framing, now) {
 
 function startCountdown() {
   app.phase = 'countdown';
+  $('goBtn').hidden = true;
   app.lostSince = null;
-  app.setupS = Math.round((performance.now() - app.startTapAt) / 1000);
   $('msg').className = 'ok';
   $('msg').textContent = t('ready');
   speak(t('ready'), () => {
@@ -696,12 +550,9 @@ function showResult() {
     const level = levelFor(r);
     $('resNext').textContent = t('levels')[level - 1];
   }
-  $('handCount').value = '';
-  $('neededHelp').checked = false;
-  $('notes').value = '';
-  $('saveMsg').textContent = '';
-  $('teamNotes').open = false;
-  $('resFacts').innerHTML = factsHtml(r);
+  const ref = L.chairStandReference($('age').value, $('sex').value);
+  $('resRefCard').hidden = !(ok && ref !== null);
+  if (ok && ref !== null) $('resRef').textContent = t(L.chairStandScore(r) < ref ? 'refBelow' : 'refOk')(ref);
   show('result');
   speak(ok ? `${t('resultTitle')(r.stands)}. ${t('bravo')}` : t('notSeen'));
 }
@@ -710,180 +561,16 @@ function levelFor(r) {
   return L.targetLevels({ chair: r, ageBand: $('age').value, sex: $('sex').value }).sit_to_stand ?? 1;
 }
 
-// ------------------------------------------------------------ team notes
-const esc = (s) => String(s).replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch]);
-
-const sexWord = (s) => (s === 'M' ? 'man' : 'woman');
-const standsWord = (n) => `${n} stand${n === 1 ? '' : 's'}`;
-
-// The level the app shows and why, in words for the team (same rule as L.targetLevels).
-function decision(r) {
-  const age = $('age').value;
-  const sex = $('sex').value;
-  const ref = L.chairStandReference(age, sex);
-  const who = `${age}, ${sexWord(sex)}`;
-  if (!r.reliable) {
-    const min = Math.round(L.CONFIG.quality.minGoodFrameRatio * 100);
-    return { level: null, because: `tracking was ${Math.round((r.quality ?? 0) * 100)}%, under ${min}%` };
-  }
-  const level = levelFor(r);
-  if (level === 1) return { level, because: '0 stands were counted' };
-  if (ref === null) return { level, because: `there is no CDC reference for ${who}` };
-  const side = level === 2 ? 'under' : 'at or above';
-  return { level, because: `${standsWord(r.stands)} is ${side} the CDC reference of ${ref} (${who})` };
-}
-
-function factsHtml(r) {
-  const d = decision(r);
-  const parts = [
-    `App count: <b>${r.stands}</b>${r.partialStandCounted ? ' (last one counted at halfway)' : ''}`,
-    `Suggested: <b>${d.level ? `level ${d.level}` : 'no level'}</b>, because ${esc(d.because)}`,
-    `Tracking quality: ${Math.round((r.quality ?? 0) * 100)}%${r.reliable ? '' : ' (too low: no count shown)'}`,
-    `Setup time: ${app.setupS ?? '–'} s`,
-    `Wrists left the chest: ${r.armsUsedSuspected ? 'yes' : 'no'}`,
-    `Max trunk lean: ${r.maxTrunkLeanDeg ?? '–'}°`,
-  ];
-  return parts.join('<br>');
-}
-
-function saveSession() {
-  const r = app.result;
-  if (!r) return;
-  const hand = $('handCount').value === '' ? null : Number($('handCount').value);
-  const now = new Date();
-  const rows = store.get(STORE_KEY, []);
-  const row = {
-    date: now.toISOString().slice(0, 10),
-    time: now.toTimeString().slice(0, 5),
-    language: app.lang,
-    age_band: $('age').value,
-    sex: $('sex').value,
-    app_count: r.reliable ? r.stands : null,
-    hand_count: hand,
-    difference: r.reliable && hand !== null ? r.stands - hand : null,
-    needed_help: $('neededHelp').checked,
-    setup_s: app.setupS,
-    quality: r.quality,
-    reliable: r.reliable,
-    wrists_left_chest: r.armsUsedSuspected,
-    suggested_level: r.reliable ? levelFor(r) : null,
-    notes: $('notes').value.trim(),
-  };
-  if (app.saved) rows[rows.length - 1] = row; else rows.push(row);
-  const okSaved = store.set(STORE_KEY, rows);
-  app.saved = okSaved;
-  $('saveMsg').textContent = okSaved ? ` Saved (${rows.length} in total)` : ' Could not save on this browser';
-  updateSessionsInfo();
-}
-
-function updateSessionsInfo() {
-  const n = store.get(STORE_KEY, []).length;
-  $('sessionsInfo').textContent = `${n} session${n === 1 ? '' : 's'} saved on this phone.`;
-}
-
-// ------------------------------------------------------------ team sheet
-// Built from the code's own numbers (CONFIG, CDC table, level wording), so it cannot drift from what the app does.
-function renderHow() {
-  const age = $('age').value;
-  const sex = $('sex').value;
-  const ref = L.chairStandReference(age, sex) ?? 0;
-  const C = L.CONFIG;
-  const en = T.en;
-  const min = Math.round(C.quality.minGoodFrameRatio * 100);
-  const q = (s) => `“${esc(s)}”`;
-  const below = ref - 1 <= 1 ? { badge: '1', words: '1 stand' } : { badge: `1-${ref - 1}`, words: `1 to ${ref - 1} stands` };
-  const outcome = (badge, title, when, shows, muted = false) =>
-    `<li class="outcome${muted ? ' muted' : ''}"><div class="badge">${badge}</div><div>` +
-    `<p class="oTitle">${title}</p><p class="oWhen">${when}</p><p class="oShows">${shows}</p></div></li>`;
-  const rows = L.AGE_BANDS.map((band) => {
-    const row = L.CHAIR_STAND_BELOW_AVERAGE[band];
-    const cell = (s) => `<td${band === age && s === sex ? ' class="cur"' : ''}>${row[s]}+</td>`;
-    return `<tr><th scope="row">${band}</th>${cell('M')}${cell('F')}</tr>`;
-  }).join('');
-
-  $('howBody').innerHTML = `
-    <h3>One test, one number</h3>
-    <p>The person does the 30-second chair stand, arms crossed on the chest. The app counts a stand each time the knee straightens past ${C.chairStand.standAboveDeg}°. At 30 s, a stand more than halfway up also counts (CDC rule).</p>
-
-    <h3>Possible results</h3>
-    <p class="howNote">Current settings: <b>${esc(age)}, ${sexWord(sex)}</b>, so the CDC reference is <b>${ref} stands</b>. Change them under <i>For the team</i> on the start screen.</p>
-    <p class="howNote">The app goes down this list and stops at the first case that fits:</p>
-    <ol class="outcomes">
-      ${outcome('?', 'No count', `Fewer than ${min}% of the video frames were usable.`, `Screen: ${q(en.notSeen)} No exercise. Check the phone position and the light, then tap ${q(en.again)}.`, true)}
-      ${outcome('0', 'Level 1', '0 stands counted.', q(en.levels[0]))}
-      ${outcome(below.badge, 'Level 2', `${below.words}: under the reference.`, q(en.levels[1]))}
-      ${outcome(`${ref}+`, 'Level 3', `${ref} stands or more: at or above the reference.`, q(en.levels[2]))}
-    </ol>
-    <p class="howNote">Every level comes with “3 times a week”. Level 4 (without hands, 2 sets of 10) exists but is never proposed.</p>
-    <p class="howNote">If the wrists leave the chest, the result adds ${q(en.armsTip)} The level does not change.</p>
-
-    <h3>CDC reference by age and sex</h3>
-    <table class="refTable">
-      <thead><tr><th scope="col">Age</th><th scope="col">Men</th><th scope="col">Women</th></tr></thead>
-      <tbody>${rows}</tbody>
-    </table>
-    <p class="howNote">Stands in 30 seconds. Fewer is below average for that age and sex, which the CDC links to a risk of falls. The current setting is highlighted.</p>
-
-    <h3>Keep in mind</h3>
-    <ul>
-      <li>This is a first rule for the user test. No nurse or physiotherapist has checked it yet.</li>
-      <li>Pushing up with the hands does not lower the level.</li>
-      <li>Just under the reference (${standsWord(Math.max(ref - 1, 1))} for the current settings) gives level 2, which is easier than what the person just did.</li>
-      <li>Set age band and sex before each person. Default: 75-79, woman.</li>
-    </ul>
-
-    <h3>Sources</h3>
-    <ul>
-      <li><a href="https://stacks.cdc.gov/view/cdc/157303/cdc_157303_DS1.pdf" target="_blank" rel="noopener">CDC STEADI: 30-second chair stand</a></li>
-      <li><a href="https://www.med.unc.edu/aging/cgwep/wp-content/uploads/sites/865/2024/04/Otago-Guide-for-PT_April-2024-update.pdf" target="_blank" rel="noopener">Otago Exercise Program: sit-to-stand levels A, B, C</a></li>
-    </ul>`;
-}
-
-function openHow(from) {
-  app.howFrom = from;
-  renderHow();
-  show('how');
-}
-
-function closeHow() {
-  if (location.hash === '#how') history.replaceState(null, '', location.pathname + location.search);
-  show(app.howFrom || 'start');
-}
-
-function exportCsv() {
-  const rows = store.get(STORE_KEY, []);
-  if (!rows.length) { $('sessionsInfo').textContent = 'No session saved yet.'; return; }
-  const cols = Object.keys(rows[0]);
-  const cell = (v) => {
-    const s = v === null || v === undefined ? '' : String(v);
-    return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
-  };
-  const csv = [cols.join(','), ...rows.map((r) => cols.map((c) => cell(r[c])).join(','))].join('\n');
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
-  a.download = `sit-to-stand-tests_${new Date().toISOString().slice(0, 10)}.csv`;
-  document.body.appendChild(a);
-  a.click();
-  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
-}
-
 // ------------------------------------------------------------ wiring
 for (const band of L.AGE_BANDS) $('age').add(new Option(band, band, band === '75-79', band === '75-79'));
 document.querySelectorAll('.lang').forEach((b) => b.addEventListener('click', () => setLang(b.dataset.lang)));
 $('startBtn').addEventListener('click', start);
 $('stopBtn').addEventListener('click', cancel);
 $('againBtn').addEventListener('click', start);
-$('saveBtn').addEventListener('click', saveSession);
-$('exportBtn').addEventListener('click', exportCsv);
-$('howBtn').addEventListener('click', () => openHow('start'));
-$('howBtn2').addEventListener('click', () => openHow('result'));
-document.querySelectorAll('#how .back').forEach((b) => b.addEventListener('click', closeHow));
 setLang(initialLang());
-updateSessionsInfo();
-if (location.hash === '#how') openHow('start'); // direct link for the team: .../#how
 
-// Test hook: skip waiting for a seated person (used by tools/ scripts).
-app.forceCountdown = () => { if (app.phase === 'waiting') startCountdown(); };
+$('goBtn').addEventListener('click', () => { if (app.phase === 'waiting') startCountdown(); });
+app.showResultFor = (r) => { app.result = r; showResult(); }; // test hook (tools/e2e_simple.py)
 </script>
 </body>
 </html>
