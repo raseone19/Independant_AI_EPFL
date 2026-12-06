@@ -475,13 +475,16 @@ export function repTimings(series, turns) {
     const hi = turns[k + 1];
     if (!hi || hi.kind !== 'high') continue;
     const next = turns[k + 2] && turns[k + 2].kind === 'low' ? turns[k + 2] : null;
-    const rec = { upS: null, downS: null };
+    const rec = { upS: null, downS: null, upFrom: null, upTo: null, downFrom: null, downTo: null }; // durations and start/end, in s from the test start
     const A = hi.h - lo.h;
     if (A > 0) {
       const iLo = idx(lo.t), a = lo.h + 0.1 * A, b = lo.h + 0.9 * A;
       const iB = at(iLo, (h) => h >= b);
       const iA = iB > 0 ? back(iB - 1, iLo, (h) => h <= a) : -1;
-      if (iA >= 0) rec.upS = round((cross(iB - 1, b) - cross(iA, a)) / 1000, 2);
+      if (iA >= 0) {
+        const s0 = cross(iA, a), s1 = cross(iB - 1, b);
+        Object.assign(rec, { upS: round((s1 - s0) / 1000, 2), upFrom: round(s0 / 1000, 2), upTo: round(s1 / 1000, 2) });
+      }
     }
     if (next) {
       const D = hi.h - next.h;
@@ -489,7 +492,10 @@ export function repTimings(series, turns) {
         const iHi = idx(hi.t), c = hi.h - 0.1 * D, d = next.h + 0.1 * D;
         const iD = at(iHi, (h) => h <= d);
         const iC = iD > 0 ? back(iD - 1, iHi, (h) => h >= c) : -1;
-        if (iC >= 0) rec.downS = round((cross(iD - 1, d) - cross(iC, c)) / 1000, 2);
+        if (iC >= 0) {
+          const s0 = cross(iC, c), s1 = cross(iD - 1, d);
+          Object.assign(rec, { downS: round((s1 - s0) / 1000, 2), downFrom: round(s0 / 1000, 2), downTo: round(s1 / 1000, 2) });
+        }
       }
     }
     reps.push(rec);
@@ -505,6 +511,28 @@ export function paceChange(reps) {
   const first = mean(ups.slice(0, n)), last = mean(ups.slice(-n));
   const downs = reps.map((r) => r.downS).filter((v) => v !== null);
   return { n, firstUpS: round(first, 2), lastUpS: round(last, 2), meanUpS: round(mean(ups), 2), meanDownS: downs.length ? round(mean(downs), 2) : null };
+}
+
+/** Everything that happened, in order, for the replay: each stand counted, each rise and sit start and end (s). */
+export function replayEvents(r) {
+  const ev = [];
+  (r.standTimesS || []).forEach((t, i) => ev.push({ t, kind: 'count', n: i + 1 }));
+  (r.reps || []).forEach((x, i) => {
+    const n = i + 1;
+    if (x.upFrom != null) ev.push({ t: x.upFrom, kind: 'upStart', n }, { t: x.upTo, kind: 'upEnd', n, dur: x.upS });
+    if (x.downFrom != null) ev.push({ t: x.downFrom, kind: 'downStart', n }, { t: x.downTo, kind: 'downEnd', n, dur: x.downS });
+  });
+  return ev.sort((a, b) => a.t - b.t);
+}
+
+/** What the person is doing at time t (s from the test start): rising, sitting down, still, or outside the test. */
+export function stateAt(r, t, durationS = CONFIG.chairStand.durationMs / 1000) {
+  if (t < 0) return { kind: 'before' };
+  for (const [i, x] of (r.reps || []).entries()) {
+    if (x.upFrom != null && t >= x.upFrom && t <= x.upTo) return { kind: 'up', n: i + 1 };
+    if (x.downFrom != null && t >= x.downFrom && t <= x.downTo) return { kind: 'down', n: i + 1 };
+  }
+  return { kind: t > durationS ? 'after' : 'still' };
 }
 
 // ---------------------------------------------------------------- 4-stage balance

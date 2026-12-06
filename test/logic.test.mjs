@@ -272,6 +272,22 @@ test('chair stand times each stand up and sit down (10% to 90% of the travel)', 
   }
 });
 
+test('chair stand replay: events in order and the state at any moment', () => {
+  const ups = [1000, 1000, 1000], downs = [800, 800, 800];
+  const r = runChairHips({ riseAt: rampCycle({ ups, downs }) });
+  const ev = L.replayEvents(r);
+  for (let i = 1; i < ev.length; i++) assert.ok(ev[i].t >= ev[i - 1].t);
+  assert.deepEqual(ev.filter((e) => e.n === 1).map((e) => e.kind).sort(), ['count', 'downEnd', 'downStart', 'upEnd', 'upStart']);
+  const x = r.reps[0];
+  assert.ok(x.upFrom < x.upTo && x.upTo < x.downFrom && x.downFrom < x.downTo);
+  assert.ok(r.standTimesS[0] >= x.upFrom && r.standTimesS[0] <= x.upTo + 0.5); // counted while rising
+  assert.deepEqual(L.stateAt(r, (x.upFrom + x.upTo) / 2), { kind: 'up', n: 1 });
+  assert.deepEqual(L.stateAt(r, (x.downFrom + x.downTo) / 2), { kind: 'down', n: 1 });
+  assert.equal(L.stateAt(r, (x.upTo + x.downFrom) / 2).kind, 'still');
+  assert.equal(L.stateAt(r, -1).kind, 'before');
+  assert.equal(L.stateAt(r, 31).kind, 'after');
+});
+
 test('chair stand shows fatigue: last stands slower than the first ones', () => {
   const ups = [900, 900, 1000, 1100, 1300, 1500, 1600, 1700], downs = ups.map(() => 700);
   const r = runChairHips({ riseAt: rampCycle({ ups, downs, hold: 300 }) });

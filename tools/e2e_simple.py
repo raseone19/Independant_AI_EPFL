@@ -30,7 +30,7 @@ def main():
     result = lambda stands, reliable=True, arms=False: {"stands": stands, "reliable": reliable, "armsUsedSuspected": arms, "quality": 0.95, "reps": [{"upS": 0.8 + 0.05 * i, "downS": 0.6 if i < stands - 1 else None} for i in range(stands)], "pace": {"n": 3, "firstUpS": 0.85, "lastUpS": 1.1, "meanUpS": 0.95, "meanDownS": 0.6} if stands >= 4 else None}
 
     with sync_playwright() as p:
-        browser = p.chromium.launch(executable_path=a.chrome, headless=True)
+        browser = p.chromium.launch(executable_path=a.chrome, headless=True, args=["--use-fake-device-for-media-stream", "--use-fake-ui-for-media-stream"])
         page = browser.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=2).new_page()
         page.on("pageerror", lambda e: report["page_errors"].append(str(e)))
         page.goto(f"http://127.0.0.1:{a.port}/index.html")
@@ -51,6 +51,49 @@ def main():
                 .map(id => [id, document.getElementById(id).closest('[hidden]') ? null : document.getElementById(id).textContent]))""")
             report["steps"][name]["dots"] = page.evaluate("() => [document.querySelectorAll('#resDots i.on').length, document.querySelectorAll('#resDots i').length]")
             page.screenshot(path=str(out / f"2_result_{name}.png"), full_page=True)
+        # Replay: record 4 s of the fake camera through the real recording code, then open the replay screen.
+        reps = [{"upS": 0.8, "downS": 0.6, "upFrom": 0.5, "upTo": 1.3, "downFrom": 1.8, "downTo": 2.4},
+                {"upS": 0.8, "downS": None, "upFrom": 2.9, "upTo": 3.7, "downFrom": None, "downTo": None}]
+        rr = dict(result(2), reps=reps, standTimesS=[0.9, 3.3])
+        report["steps"]["replay_record"] = page.evaluate("""async () => {
+            const v = document.getElementById('video');
+            v.srcObject = await navigator.mediaDevices.getUserMedia({ video: { width: 640, height: 480 } });
+            await v.play();
+            const T = window.__app.recTest;
+            T.recStart();
+            const t0 = performance.now() + 500;
+            window.__app.runner = { t0, count: 0, prevH: 0.4 };
+            T.rec.offsetMs = t0 - T.rec.t0;
+            await new Promise((ok) => { const loop = () => { const n = performance.now(); window.__app.runner.count = n - t0 > 900 ? 1 : 0; T.recFrame(n); n - t0 < 4000 ? requestAnimationFrame(loop) : ok(); }; loop(); });
+            await T.recStop();
+            v.srcObject.getTracks().forEach((tr) => tr.stop());
+            return { mime: T.rec.mime, url: !!T.rec.url, chunks: T.rec.chunks.length, offset: Math.round(T.rec.offsetMs) };
+        }""")
+        page.evaluate("(r) => window.__app.showResultFor(r)", rr)
+        report["steps"]["replay_button"] = page.is_visible("#replayBtn")
+        page.click("#replayBtn")
+        page.wait_for_function("() => document.getElementById('rv').readyState >= 1")
+        page.wait_for_timeout(800)
+        for name, at in (("rising", 1.0), ("still", 1.55), ("sitting", 2.0)):
+            page.evaluate("(at) => { const T = window.__app.recTest; const v = document.getElementById('rv'); v.pause(); v.currentTime = at + T.rec.offsetMs / 1000; }", at)
+            page.wait_for_timeout(400)
+            report["steps"]["replay_" + name] = page.inner_text("#rvState")
+        page.screenshot(path=str(out / "4_replay.png"), full_page=True)
+        before = page.evaluate("() => document.getElementById('rv').currentTime")
+        page.click("#rvFwd"); page.wait_for_timeout(200)
+        page.click("#rvNext"); page.wait_for_timeout(200)
+        after = page.evaluate("() => document.getElementById('rv').currentTime")
+        report["steps"]["replay_step_s"] = round(after - before, 3)
+        page.click("#rvSpeed")
+        report["steps"]["replay_speed"] = page.evaluate("() => document.getElementById('rv').playbackRate")
+        page.click("#rvEvents li >> nth=0"); page.wait_for_timeout(300)
+        report["steps"]["replay_event_click"] = page.inner_text("#rvState")
+        report["steps"]["replay_events"] = page.inner_text("#rvEvents").split("\n")
+        with page.expect_download() as dl:
+            page.click("#rvSaveBtn")
+        report["steps"]["replay_download"] = dl.value.suggested_filename
+        dl.value.save_as(str(out / dl.value.suggested_filename))
+        page.click("#rvClose")
         page.evaluate("() => { for (const id of ['start','result']) document.getElementById(id).hidden = true; document.getElementById('camera').hidden = false; document.getElementById('msg').textContent = 'Continuez, à votre rythme !'; document.getElementById('msg').className = 'ok'; document.getElementById('count').textContent = '7'; document.getElementById('countLabel').hidden = false; document.getElementById('timeLeft').textContent = '12 s'; document.getElementById('barFill').style.width = '60%'; }")
         page.screenshot(path=str(out / "3_camera.png"))
         page.evaluate("() => { document.getElementById('msg').textContent = 'Je ne vois pas vos pieds. Éloignez un peu le téléphone.'; document.getElementById('msg').className = ''; document.getElementById('count').textContent = ''; document.getElementById('countLabel').hidden = true; document.getElementById('goBtn').hidden = false; document.getElementById('timeLeft').textContent = ''; }")

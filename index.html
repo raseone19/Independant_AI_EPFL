@@ -88,6 +88,19 @@
   .times td { padding: 5px 0; border-top: 1px solid #e6f0e8; font-weight: 700; }
   .times td:first-child, .times th:first-child { width: 36px; color: var(--muted); }
   .pace { font-size: 18px; font-weight: 800; margin: 0; }
+  .second { width: 100%; min-height: 58px; border: 2px solid var(--line); border-radius: 20px; background: var(--card); color: var(--ink); font-size: 19px; font-weight: 800; cursor: pointer; display: flex; align-items: center; justify-content: center; text-decoration: none; }
+  /* replay screen (debug) */
+  #rv { width: 100%; max-height: 52vh; border-radius: 18px; background: #000; }
+  .state { font-size: 24px; font-weight: 900; margin: 0; text-align: center; font-variant-numeric: tabular-nums; }
+  .state.up { color: var(--green); } .state.down { color: #b5651d; }
+  .ctrls { display: flex; gap: 8px; }
+  .ctrls button { flex: 1; min-height: 52px; padding: 0 4px; border: 2px solid var(--line); border-radius: 14px; background: var(--card); color: var(--ink); font-size: 16px; font-weight: 800; cursor: pointer; }
+  .ctrls #rvPlay { background: var(--green); border-color: var(--green); color: #fff; font-size: 20px; }
+  .events { list-style: none; margin: 0; padding: 0; font-size: 16px; font-weight: 700; }
+  .events li { display: flex; gap: 10px; padding: 8px 6px; border-top: 1px solid #e6f0e8; cursor: pointer; }
+  .events li:first-child { border-top: 0; }
+  .events li.now { background: var(--mint); border-radius: 10px; }
+  .events time { width: 64px; flex: none; color: var(--muted); font-variant-numeric: tabular-nums; }
   .tip { background: #fff3cc; color: #5c4300; border-radius: 18px; padding: 12px 16px; font-size: 16px; line-height: 1.3; font-weight: 700; margin: 0; }
 </style>
 </head>
@@ -166,15 +179,32 @@
     <p class="pace" id="resPace"></p>
     <table class="times"><thead><tr><th>#</th><th data-t="upCol"></th><th data-t="downCol"></th></tr></thead><tbody id="resTimes"></tbody></table>
   </div>
+  <button id="replayBtn" class="second" data-t="replay" hidden></button>
   <p id="resTip" class="tip" hidden></p>
   <p id="resDebug" class="note" hidden></p>
   <div class="grow"></div>
   <button id="againBtn" class="big" data-t="again"></button>
 </section>
 
+<!-- 4. Replay of the test, with the skeleton (for the team, to check the counting) -->
+<section id="replay" class="page" hidden>
+  <video id="rv" playsinline muted></video>
+  <p class="state" id="rvState"></p>
+  <div class="ctrls">
+    <button id="rvBack">« 1 s</button>
+    <button id="rvPrev">‹ 1</button>
+    <button id="rvPlay">▶</button>
+    <button id="rvNext">1 ›</button>
+    <button id="rvFwd">1 s »</button>
+  </div>
+  <div class="ctrls"><button id="rvSpeed">1×</button><button id="rvSaveBtn" data-t="saveVideo"></button></div>
+  <div class="card"><ul class="events" id="rvEvents"></ul></div>
+  <button id="rvClose" class="big" data-t="back"></button>
+</section>
+
 <script type="module">
-import * as L from './logic.js?v=8'; // change the number with every logic.js change, so phones do not keep an old copy
-const VERSION = 'v8';
+import * as L from './logic.js?v=9'; // change the number with every logic.js change, so phones do not keep an old copy
+const VERSION = 'v9';
 const SWING_DEFAULT = L.CONFIG.chairStand.hipSwingRatio;
 
 // ------------------------------------------------------------ settings
@@ -232,6 +262,9 @@ const T = {
     notSeen: 'Je ne vous ai pas assez bien vu pour compter.',
     notSeenSub: 'Vérifiez que tout votre corps est dans l’image, puis recommencez.',
     again: 'Recommencer',
+    replay: 'Revoir la vidéo', saveVideo: 'Enregistrer', back: 'Retour',
+    ev: { count: (n) => `Compté : ${n}`, upStart: (n) => `Se lève ${n} : début`, upEnd: (n, d) => `Se lève ${n} : fin (${d} s)`, downStart: (n) => `S’assoit ${n} : début`, downEnd: (n, d) => `S’assoit ${n} : fin (${d} s)` },
+    st: { up: (n) => `↑ Se lève ${n}`, down: (n) => `↓ S’assoit ${n}`, still: 'Immobile', before: 'Avant le test', after: 'Fin du test' },
     cameraError: 'La caméra ne s’ouvre pas. Autorisez la caméra dans le navigateur, puis réessayez.',
   },
   en: {
@@ -273,6 +306,9 @@ const T = {
     notSeen: 'I couldn’t see you well enough to count.',
     notSeenSub: 'Check that your whole body is in the picture, then try again.',
     again: 'Try again',
+    replay: 'Watch the video', saveVideo: 'Save', back: 'Back',
+    ev: { count: (n) => `Counted: ${n}`, upStart: (n) => `Stand up ${n}: start`, upEnd: (n, d) => `Stand up ${n}: end (${d} s)`, downStart: (n) => `Sit down ${n}: start`, downEnd: (n, d) => `Sit down ${n}: end (${d} s)` },
+    st: { up: (n) => `↑ Standing up ${n}`, down: (n) => `↓ Sitting down ${n}`, still: 'Still', before: 'Before the test', after: 'End of the test' },
     cameraError: 'The camera won’t open. Allow the camera in the browser, then try again.',
   },
 };
@@ -398,9 +434,133 @@ function guide(key, text = t(key), cls = '') {
 const later = (fn, ms) => { app.timers.push(setTimeout(fn, ms)); };
 const clearTimers = () => { app.timers.forEach(clearTimeout); app.timers = []; };
 
+// ------------------------------------------------------------ recording (video + skeleton, kept on the phone only)
+const rec = { canvas: document.createElement('canvas'), recorder: null, chunks: [], url: null, mime: '', t0: 0, offsetMs: 0 };
+rec.ctx = rec.canvas.getContext('2d');
+
+function recMime() {
+  if (!window.MediaRecorder || !rec.canvas.captureStream) return null;
+  return ['video/mp4;codecs=avc1', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm'].find((m) => MediaRecorder.isTypeSupported?.(m)) ?? null;
+}
+
+function recStart() {
+  recDrop();
+  const mime = recMime();
+  if (!mime || !video.videoWidth) return;
+  const s = Math.min(1, 960 / video.videoWidth);
+  rec.canvas.width = Math.round(video.videoWidth * s);
+  rec.canvas.height = Math.round(video.videoHeight * s);
+  rec.t0 = performance.now();
+  recFrame(rec.t0);
+  try {
+    rec.recorder = new MediaRecorder(rec.canvas.captureStream(30), { mimeType: mime, videoBitsPerSecond: 2500000 });
+  } catch (e) { console.warn('no recording', e); rec.recorder = null; return; }
+  rec.mime = mime;
+  rec.chunks = [];
+  rec.recorder.ondataavailable = (e) => { if (e.data.size) rec.chunks.push(e.data); };
+  rec.recorder.start(1000);
+}
+
+// One frame of the recording: the camera picture, the skeleton, and a stamp with the test time, the count and h.
+function recFrame(now) {
+  const c = rec.ctx, W = rec.canvas.width, H = rec.canvas.height;
+  c.save();
+  if (video.classList.contains('mirror')) { c.translate(W, 0); c.scale(-1, 1); }
+  c.drawImage(video, 0, 0, W, H);
+  if (canvas.width) c.drawImage(canvas, 0, 0, W, H);
+  c.restore();
+  const run = app.runner;
+  const text = run
+    ? `${((now - run.t0) / 1000).toFixed(2)} s · ${run.count} · h ${Number.isFinite(run.prevH) ? run.prevH.toFixed(2) : '–'}`
+    : `${t('st').before}`;
+  const fs = Math.round(H / 18);
+  c.font = `800 ${fs}px system-ui, sans-serif`;
+  c.fillStyle = 'rgba(0,0,0,.6)';
+  c.fillRect(0, 0, c.measureText(text).width + fs, fs * 1.6);
+  c.fillStyle = '#fff';
+  c.fillText(text, fs / 2, fs * 1.15);
+}
+
+function recStop() {
+  return new Promise((resolve) => {
+    const r = rec.recorder;
+    rec.recorder = null;
+    if (!r || r.state === 'inactive') return resolve();
+    const done = () => { if (rec.chunks.length && !rec.url) rec.url = URL.createObjectURL(new Blob(rec.chunks, { type: rec.mime.split(';')[0] })); resolve(); };
+    r.onstop = done;
+    setTimeout(done, 2500); // never block the result
+    r.stop();
+  });
+}
+
+function recDrop() {
+  const r = rec.recorder;
+  rec.recorder = null;
+  if (r && r.state !== 'inactive') { r.onstop = null; try { r.stop(); } catch {} }
+  if (rec.url) URL.revokeObjectURL(rec.url);
+  rec.url = null;
+  rec.chunks = [];
+}
+
+// ------------------------------------------------------------ replay
+const rv = $('rv');
+let rvEvents = [];
+const secs = (v) => (app.lang === 'fr' ? v.toFixed(2).replace('.', ',') : v.toFixed(2));
+
+function openReplay() {
+  if (!rec.url) return;
+  const r = app.result;
+  rv.src = rec.url;
+  rv.playbackRate = 1;
+  $('rvSpeed').textContent = '1×';
+  // Videos recorded by Chrome have no length until we jump to the end once: needed to move in them.
+  rv.onloadedmetadata = () => {
+    if (rv.duration !== Infinity) return;
+    rv.ontimeupdate = () => { rv.ontimeupdate = null; rv.currentTime = 0; };
+    rv.currentTime = 1e7;
+  };
+  rvEvents = L.replayEvents(r).map((e) => ({ ...e, v: e.t + rec.offsetMs / 1000 }));
+  $('rvEvents').innerHTML = rvEvents.map((e, i) =>
+    `<li data-i="${i}"><time>${secs(e.t)} s</time><span>${t('ev')[e.kind](e.n, e.dur == null ? '' : secs(e.dur))}</span></li>`).join('');
+  show('replay');
+  rvTick();
+}
+
+function rvTick() {
+  if ($('replay').hidden) return;
+  const el = rv.currentTime - rec.offsetMs / 1000;
+  const s = L.stateAt(app.result, el);
+  const label = typeof t('st')[s.kind] === 'function' ? t('st')[s.kind](s.n) : t('st')[s.kind];
+  $('rvState').textContent = `${secs(Math.max(-99, el))} s · ${label}`;
+  $('rvState').className = `state ${s.kind}`;
+  let now = -1;
+  rvEvents.forEach((e, i) => { if (e.v <= rv.currentTime + 0.001) now = i; });
+  document.querySelectorAll('#rvEvents li').forEach((li, i) => li.classList.toggle('now', i === now));
+  $('rvPlay').textContent = rv.paused ? '▶' : '❚❚';
+  requestAnimationFrame(rvTick);
+}
+
+function rvSeek(dt) {
+  rv.pause();
+  const end = Number.isFinite(rv.duration) ? rv.duration : Infinity;
+  rv.currentTime = Math.min(end, Math.max(0, rv.currentTime + dt));
+}
+
+function rvSave() {
+  const ext = rec.mime.includes('mp4') ? 'mp4' : 'webm';
+  const d = new Date(), p = (n) => String(n).padStart(2, '0');
+  const a = document.createElement('a');
+  a.href = rec.url;
+  a.download = `independ-test-${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}.${ext}`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+}
+
 // ------------------------------------------------------------ screens
 function show(id) {
-  for (const s of ['start', 'camera', 'result']) $(s).hidden = s !== id;
+  for (const s of ['start', 'camera', 'result', 'replay']) $(s).hidden = s !== id;
+  if (id !== 'replay') $('rv').pause();
   window.scrollTo(0, 0);
 }
 
@@ -428,6 +588,7 @@ async function loadModel() {
 
 async function start() {
   speak(t('loading')); // first words inside the tap: unlocks speech on iPhone
+  recDrop();
   $('startError').hidden = true;
   Object.assign(app, { phase: 'loading', result: null, seatedSince: null, lostSince: null, runner: null, lastCount: 0, tenSaid: false, spoken: { key: null, at: 0 } });
   $('goBtn').hidden = true;
@@ -477,6 +638,7 @@ function stopCamera() {
 
 function cancel() {
   try { speechSynthesis.cancel(); } catch {}
+  recDrop();
   stopCamera();
   app.phase = 'idle';
   show('start');
@@ -525,6 +687,7 @@ function processFrame(meta) {
   p.lastTs = ts;
 
   draw(lm);
+  if (rec.recorder) recFrame(ts);
   step(feat, framing, ts);
 }
 
@@ -604,6 +767,7 @@ function step(feat, framing, now) {
 
 function startCountdown() {
   app.phase = 'countdown';
+  recStart(); // records from the countdown, so the replay shows the person seated before the start
   $('goBtn').hidden = true;
   app.lostSince = null;
   $('msg').className = 'ok';
@@ -631,6 +795,7 @@ function startCountdown() {
 function beginTest() {
   app.runner = new L.ChairStandTest();
   app.runner.start(performance.now());
+  rec.offsetMs = app.runner.t0 - rec.t0; // test time 0 in the video
   app.lastCount = 0;
   app.tenSaid = false;
   app.phase = 'running';
@@ -645,7 +810,8 @@ function finish(result) {
   $('barFill').style.width = '100%';
   $('msg').textContent = t('stopNow');
   speak(t('stopNow'));
-  later(() => {
+  later(async () => {
+    await recStop();
     stopCamera();
     showResult();
   }, 1800);
@@ -679,6 +845,7 @@ function showResult() {
   $('resTimes').innerHTML = reps.map((x, i) => `<tr><td>${i + 1}</td><td>${num(x.upS)} s</td><td>${x.downS === null ? '–' : num(x.downS) + ' s'}</td></tr>`).join('');
   $('resPace').hidden = !r.pace;
   if (r.pace) $('resPace').textContent = t('pace')(num(r.pace.firstUpS), num(r.pace.lastUpS));
+  $('replayBtn').hidden = !rec.url;
   $('resDebug').hidden = !DEBUG;
   showSwing();
   $('resDebug').textContent = `${VERSION} · voice ${pickVoice(app.lang)?.name ?? 'default'} · threshold ${L.CONFIG.chairStand.hipSwingRatio} · hip swing ${r.hipSwing ?? '–'} · tracking ${Math.round((r.quality ?? 0) * 100)}% · ${app.perf.frames} frames · ${app.delegate}`;
@@ -703,7 +870,25 @@ setLang(initialLang());
 $('version').textContent = VERSION;
 
 $('goBtn').addEventListener('click', () => { if (app.phase === 'waiting') startCountdown(); });
-app.showResultFor = (r) => { app.result = r; showResult(); }; // test hook (tools/e2e_simple.py)
+$('replayBtn').addEventListener('click', openReplay);
+$('rvClose').addEventListener('click', () => show('result'));
+$('rvPlay').addEventListener('click', () => (rv.paused ? rv.play() : rv.pause()));
+$('rvBack').addEventListener('click', () => rvSeek(-1));
+$('rvFwd').addEventListener('click', () => rvSeek(1));
+$('rvPrev').addEventListener('click', () => rvSeek(-1 / 30));
+$('rvNext').addEventListener('click', () => rvSeek(1 / 30));
+$('rvSpeed').addEventListener('click', () => {
+  const speeds = [1, 0.5, 0.25];
+  rv.playbackRate = speeds[(speeds.indexOf(rv.playbackRate) + 1) % speeds.length];
+  $('rvSpeed').textContent = `${String(rv.playbackRate).replace('.', app.lang === 'fr' ? ',' : '.')}×`;
+});
+$('rvSaveBtn').addEventListener('click', rvSave);
+$('rvEvents').addEventListener('click', (e) => {
+  const li = e.target.closest('li');
+  if (li) { rv.pause(); rv.currentTime = Math.max(0, rvEvents[li.dataset.i].v + 0.01); }
+});
+app.recTest = { rec, recStart, recStop, recFrame }; // test hook
+app.showResultFor = (r, recording) => { if (recording) Object.assign(rec, recording); app.result = r; showResult(); }; // test hook (tools/e2e_simple.py)
 </script>
 </body>
 </html>
