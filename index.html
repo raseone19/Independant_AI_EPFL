@@ -93,7 +93,7 @@
   #rvBox { position: relative; width: 100%; margin: 0 auto; border-radius: 18px; overflow: hidden; background: #000; }
   #rv, #rvSkel { position: absolute; inset: 0; width: 100%; height: 100%; }
   .state { font-size: 24px; font-weight: 900; margin: 0; text-align: center; font-variant-numeric: tabular-nums; }
-  .state.up { color: var(--green); } .state.down { color: #b5651d; }
+  .state.up { color: var(--green); } .state.down { color: #d97a00; }
   .ctrls { display: flex; gap: 8px; }
   .ctrls button { flex: 1; min-height: 52px; padding: 0 4px; border: 2px solid var(--line); border-radius: 14px; background: var(--card); color: var(--ink); font-size: 16px; font-weight: 800; cursor: pointer; }
   .ctrls #rvPlay { background: var(--green); border-color: var(--green); color: #fff; font-size: 20px; }
@@ -204,8 +204,8 @@
 </section>
 
 <script type="module">
-import * as L from './logic.js?v=10'; // change the number with every logic.js change, so phones do not keep an old copy
-const VERSION = 'v10';
+import * as L from './logic.js?v=11'; // change the number with every logic.js change, so phones do not keep an old copy
+const VERSION = 'v11';
 const SWING_DEFAULT = L.CONFIG.chairStand.hipSwingRatio;
 
 // ------------------------------------------------------------ settings
@@ -542,7 +542,10 @@ function drawReplay(ms) {
   if (f.p.length) {
     c.lineWidth = Math.max(3, W / 260);
     c.lineCap = 'round';
-    c.strokeStyle = f.ok ? 'rgba(52,199,89,.9)' : 'rgba(255,255,255,.7)';
+    // Colour = what the person is doing (same as the label under the video): green standing up, orange sitting down.
+    const kind = f.el === null ? 'before' : L.stateAt(app.result, f.el).kind;
+    c.lineWidth = Math.max(4, W / 180);
+    c.strokeStyle = kind === 'up' ? 'rgba(52,199,89,.95)' : kind === 'down' ? 'rgba(255,149,0,.95)' : 'rgba(255,255,255,.75)';
     for (const [a, b] of BODY_LINKS) {
       const i = (a - 11) * 3, j = (b - 11) * 3;
       if (f.p[i + 2] < 0.4 || f.p[j + 2] < 0.4) continue;

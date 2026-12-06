@@ -81,7 +81,7 @@ def main():
             page.evaluate("(at) => { const T = window.__app.recTest; const v = document.getElementById('rv'); v.pause(); v.currentTime = at + T.rec.offsetMs / 1000; }", at)
             page.wait_for_timeout(400)
             report["steps"]["replay_" + name] = page.inner_text("#rvState")
-        page.screenshot(path=str(out / "4_replay.png"), full_page=True)
+            page.screenshot(path=str(out / f"4_replay_{name}.png"), full_page=True)
         before = page.evaluate("() => document.getElementById('rv').currentTime")
         page.click("#rvFwd"); page.wait_for_timeout(200)
         page.click("#rvNext"); page.wait_for_timeout(200)
