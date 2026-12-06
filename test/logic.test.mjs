@@ -288,6 +288,20 @@ test('chair stand replay: events in order and the state at any moment', () => {
   assert.equal(L.stateAt(r, 31).kind, 'after');
 });
 
+test('chair stand timings hold when the torso looks shorter while leaning forward', () => {
+  const ups = [1000, 1000, 1000, 1000, 1000, 1000], downs = [800, 800, 800, 800, 800, 800];
+  const riseAt = rampCycle({ ups, downs });
+  // torso 30% shorter in the picture while the hips are between the seat and standing
+  const torsoAt = (t) => { const x = riseAt(t) / 0.85; return 0.2 * (1 - 0.3 * Math.sin(Math.PI * x)); };
+  const r = runChairHips({ riseAt, torsoAt });
+  assert.equal(r.stands, 6);
+  for (const rep of r.reps) {
+    assert.ok(Math.abs(rep.upS - 0.8) <= 0.05, `up ${rep.upS}`);
+    assert.ok(Math.abs(rep.downS - 0.64) <= 0.05, `down ${rep.downS}`);
+    assert.ok(rep.upTo <= rep.downFrom);
+  }
+});
+
 test('chair stand shows fatigue: last stands slower than the first ones', () => {
   const ups = [900, 900, 1000, 1100, 1300, 1500, 1600, 1700], downs = ups.map(() => 700);
   const r = runChairHips({ riseAt: rampCycle({ ups, downs, hold: 300 }) });

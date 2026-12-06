@@ -60,7 +60,7 @@ Double-clicking the HTML file does not work: the browser blocks the code from lo
 | `index.html` | Simple screen for user tests (chair stand only) |
 | `nurse.html` | Full nurse version: camera or video file, 3 tests, report, levels, JSON export |
 | `logic.js` | The rules, shared by both pages: features, 1€ filter, framing check, the three test state machines, CDC references, level proposals |
-| `test/logic.test.mjs` | 34 unit tests on synthetic movements |
+| `test/logic.test.mjs` | 35 unit tests on synthetic movements |
 | `tools/e2e_simple.py` | Headless Chrome smoke test of the simple screen (no clip needed) |
 | `tools/e2e_fake_camera.py` | Headless Chrome run of the nurse version with a recorded clip as the camera |
 | `samples/last_visit_example.json` | Made-up previous session for the nurse version |

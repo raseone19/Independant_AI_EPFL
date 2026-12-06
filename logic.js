@@ -374,7 +374,7 @@ export class ChairStandTest {
         // Count swings, not positions: up by hipSwingRatio from the last low, then down by as much from the last high.
         if (this.phase === null) { this.phase = 'down'; this.ext = h; this.extT = el; }
         if (this.phase === 'down' ? h < this.ext : h > this.ext) { this.ext = h; this.extT = el; }
-        this.series.push([el, h]);
+        this.series.push([el, ankleY - f.hipY]); // for the timings: the plain hip height, not divided by the torso (which changes as the person leans)
         isUp = h - this.ext >= c.hipSwingRatio;
         isDown = this.ext - h >= c.hipSwingRatio;
       } else {
@@ -433,7 +433,7 @@ export class ChairStandTest {
     if (this.phase === 'down' && this.turns.length && this.turns[this.turns.length - 1].kind === 'high') {
       this.turns.push({ kind: 'low', t: this.extT, h: this.ext, open: true });
     }
-    const reps = repTimings(this.series, this.turns);
+    const reps = repTimings(this.series, refineTurns(this.series, this.turns));
     this.done = true;
     this.result = {
       test: 'chair_stand_30s',
@@ -451,6 +451,28 @@ export class ChairStandTest {
     };
     return this.result;
   }
+}
+
+/**
+ * The lows and highs come from the counting signal (hip height in torso lengths). The torso looks
+ * shorter while the person leans forward, which shifts those points in time. For the timings we look
+ * for the true lowest and highest hip position around each of them, in the plain hip height series.
+ */
+export function refineTurns(series, turns) {
+  const idx = (t) => { let i = 0; while (i < series.length - 1 && series[i][0] < t) i++; return i; };
+  const out = [];
+  let from = 0;
+  for (let k = 0; k < turns.length; k++) {
+    const to = k + 1 < turns.length ? idx(turns[k + 1].t) : series.length - 1;
+    let best = Math.min(from, series.length - 1);
+    for (let i = best; i <= to; i++) {
+      if (turns[k].kind === 'low' ? series[i][1] < series[best][1] : series[i][1] > series[best][1]) best = i;
+    }
+    if (!series.length) break;
+    out.push({ ...turns[k], t: series[best][0], h: series[best][1] });
+    from = best;
+  }
+  return out;
 }
 
 /**
