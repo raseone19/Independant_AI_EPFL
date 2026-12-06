@@ -91,7 +91,7 @@
   .second { width: 100%; min-height: 58px; border: 2px solid var(--line); border-radius: 20px; background: var(--card); color: var(--ink); font-size: 19px; font-weight: 800; cursor: pointer; display: flex; align-items: center; justify-content: center; text-decoration: none; }
   /* replay screen (debug) */
   #rvBox { position: relative; width: 100%; margin: 0 auto; border-radius: 18px; overflow: hidden; background: #000; }
-  #rv, #rvSkel { position: absolute; inset: 0; width: 100%; height: 100%; }
+  #rvSkel { position: absolute; inset: 0; width: 100%; height: 100%; }
   .state { font-size: 24px; font-weight: 900; margin: 0; text-align: center; font-variant-numeric: tabular-nums; }
   .state.up { color: var(--green); } .state.down { color: #d97a00; }
   .ctrls { display: flex; gap: 8px; }
@@ -189,7 +189,7 @@
 
 <!-- 4. Replay of the test, with the skeleton (for the team, to check the counting) -->
 <section id="replay" class="page" hidden>
-  <div id="rvBox"><video id="rv" playsinline muted></video><canvas id="rvSkel"></canvas></div>
+  <div id="rvBox"><canvas id="rvSkel"></canvas></div>
   <p class="state" id="rvState"></p>
   <div class="ctrls">
     <button id="rvBack">« 1 s</button>
@@ -204,8 +204,8 @@
 </section>
 
 <script type="module">
-import * as L from './logic.js?v=11'; // change the number with every logic.js change, so phones do not keep an old copy
-const VERSION = 'v11';
+import * as L from './logic.js?v=12'; // change the number with every logic.js change, so phones do not keep an old copy
+const VERSION = 'v12';
 const SWING_DEFAULT = L.CONFIG.chairStand.hipSwingRatio;
 
 // ------------------------------------------------------------ settings
@@ -436,10 +436,12 @@ const later = (fn, ms) => { app.timers.push(setTimeout(fn, ms)); };
 const clearTimers = () => { app.timers.forEach(clearTimeout); app.timers = []; };
 
 // ------------------------------------------------------------ recording (kept on the phone only)
-// The camera is recorded as it is (light for the phone, smooth video). The skeleton points of each
-// analysed frame are kept beside it, and drawn back on top of the video in the replay.
+// For each analysed frame we keep a small photo and the skeleton points. The replay shows these
+// itself, frame by frame, so it does not depend on how a browser plays recorded video.
+// The camera is also recorded as a plain video file, only for the Save button.
 const BODY_LINKS = [[11,12],[11,13],[13,15],[15,17],[15,19],[15,21],[17,19],[12,14],[14,16],[16,18],[16,20],[16,22],[18,20],[11,23],[12,24],[23,24],[23,25],[24,26],[25,27],[26,28],[27,29],[28,30],[29,31],[30,32],[27,31],[28,32]];
-const rec = { recorder: null, chunks: [], url: null, mime: '', t0: 0, offsetMs: 0, frames: [], mirror: false, w: 0, h: 0 };
+const rec = { on: false, recorder: null, chunks: [], url: null, mime: '', t0: 0, offsetMs: 0, frames: [], mirror: false, w: 0, h: 0, shot: document.createElement('canvas') };
+rec.shotCtx = rec.shot.getContext('2d');
 
 function recMime() {
   if (!window.MediaRecorder) return null;
@@ -448,29 +450,39 @@ function recMime() {
 
 function recStart() {
   recDrop();
+  if (!video.videoWidth) return;
+  const s = Math.min(1, 480 / video.videoWidth);
+  rec.shot.width = Math.round(video.videoWidth * s);
+  rec.shot.height = Math.round(video.videoHeight * s);
+  Object.assign(rec, { on: true, frames: [], chunks: [], mirror: video.classList.contains('mirror'), w: video.videoWidth, h: video.videoHeight, t0: performance.now() });
   const mime = recMime();
   if (!mime || !app.stream) return;
   try {
     rec.recorder = new MediaRecorder(app.stream, { mimeType: mime, videoBitsPerSecond: 2500000 });
-  } catch (e) { console.warn('no recording', e); rec.recorder = null; return; }
-  Object.assign(rec, { mime, chunks: [], frames: [], mirror: video.classList.contains('mirror'), w: video.videoWidth, h: video.videoHeight });
-  rec.recorder.ondataavailable = (e) => { if (e.data.size) rec.chunks.push(e.data); };
-  rec.recorder.start(1000);
-  rec.t0 = performance.now();
+    rec.mime = mime;
+    rec.recorder.ondataavailable = (e) => { if (e.data.size) rec.chunks.push(e.data); };
+    rec.recorder.start();
+  } catch (e) { console.warn('no video file', e); rec.recorder = null; }
 }
 
-// Keep the skeleton of one analysed frame, with the test time, the count and h at that moment.
+// Keep one analysed frame: photo, skeleton, and the test time, the count and h at that moment.
 function recLog(ts, lm) {
   const run = app.runner;
   const p = [];
   if (lm) for (let i = 11; i < 33; i++) p.push(+lm[i].x.toFixed(4), +lm[i].y.toFixed(4), +(lm[i].visibility ?? 1).toFixed(2));
-  rec.frames.push({
-    t: ts - rec.t0, p, ok: app.framingOk,
+  const f = {
+    t: ts - rec.t0, p, img: null,
     el: run ? (ts - run.t0) / 1000 : null, n: run ? run.count : null, h: run && Number.isFinite(run.prevH) ? run.prevH : null,
-  });
+  };
+  rec.frames.push(f);
+  try {
+    rec.shotCtx.drawImage(video, 0, 0, rec.shot.width, rec.shot.height);
+    rec.shot.toBlob((b) => { f.img = b; }, 'image/jpeg', 0.6);
+  } catch {}
 }
 
 function recStop() {
+  rec.on = false;
   return new Promise((resolve) => {
     const r = rec.recorder;
     rec.recorder = null;
@@ -483,6 +495,7 @@ function recStop() {
 }
 
 function recDrop() {
+  rec.on = false;
   const r = rec.recorder;
   rec.recorder = null;
   if (r && r.state !== 'inactive') { r.onstop = null; try { r.stop(); } catch {} }
@@ -493,58 +506,54 @@ function recDrop() {
 }
 
 // ------------------------------------------------------------ replay
-const rv = $('rv');
 const rvCanvas = $('rvSkel');
 const rvCtx = rvCanvas.getContext('2d');
+const player = { pos: 0, playing: false, rate: 1, last: 0, bmp: null, shown: -1, loading: -1 }; // pos: ms from the recording start
 let rvEvents = [];
 const secs = (v) => (app.lang === 'fr' ? v.toFixed(2).replace('.', ',') : v.toFixed(2));
 
 function openReplay() {
-  if (!rec.url) return;
-  const r = app.result;
-  rv.src = rec.url;
-  rv.playbackRate = 1;
-  rv.classList.toggle('mirror', rec.mirror);
+  if (!rec.frames.length) return;
+  Object.assign(player, { pos: 0, playing: false, rate: 1, bmp: null, shown: -1, loading: -1 });
   $('rvSpeed').textContent = '1×';
+  $('rvSaveBtn').hidden = !rec.url;
   const w = rec.w || 16, hh = rec.h || 9;
   rvCanvas.width = w; rvCanvas.height = hh;
   $('rvBox').style.aspectRatio = `${w} / ${hh}`;
   $('rvBox').style.width = `min(100%, calc(52vh * ${w / hh}))`;
-  // Videos recorded by Chrome have no length until we jump to the end once: needed to move in them.
-  rv.onloadedmetadata = () => {
-    if (rv.duration !== Infinity) return;
-    rv.ontimeupdate = () => { rv.ontimeupdate = null; rv.currentTime = 0; };
-    rv.currentTime = 1e7;
-  };
-  rvEvents = L.replayEvents(r).map((e) => ({ ...e, v: e.t + rec.offsetMs / 1000 }));
+  rvEvents = L.replayEvents(app.result).map((e) => ({ ...e, v: e.t * 1000 + rec.offsetMs }));
   $('rvEvents').innerHTML = rvEvents.map((e, i) =>
     `<li data-i="${i}"><time>${secs(e.t)} s</time><span>${t('ev')[e.kind](e.n, e.dur == null ? '' : secs(e.dur))}</span></li>`).join('');
   show('replay');
-  rvTick();
+  player.last = performance.now();
+  rvTick(player.last);
 }
 
-// The analysed frame closest to video time ms (frames are in time order).
-function frameAt(ms) {
+// Index of the analysed frame closest to ms (frames are in time order).
+function frameIndexAt(ms) {
   const f = rec.frames;
-  if (!f.length) return null;
   let lo = 0, hi = f.length - 1;
   while (lo < hi) { const mid = (lo + hi) >> 1; if (f[mid].t < ms) lo = mid + 1; else hi = mid; }
   if (lo > 0 && ms - f[lo - 1].t < f[lo].t - ms) lo--;
-  return f[lo];
+  return lo;
 }
 
-function drawReplay(ms) {
+function drawReplay(f) {
   const c = rvCtx, W = rvCanvas.width, H = rvCanvas.height;
-  c.clearRect(0, 0, W, H);
-  const f = frameAt(ms);
-  if (!f || Math.abs(f.t - ms) > 200) return; // no analysed frame near this moment: nothing drawn
+  c.fillStyle = '#000';
+  c.fillRect(0, 0, W, H);
+  if (player.bmp) {
+    c.save();
+    if (rec.mirror) { c.translate(W, 0); c.scale(-1, 1); }
+    c.drawImage(player.bmp, 0, 0, W, H);
+    c.restore();
+  }
   const X = (x) => (rec.mirror ? 1 - x : x) * W;
   if (f.p.length) {
-    c.lineWidth = Math.max(3, W / 260);
-    c.lineCap = 'round';
-    // Colour = what the person is doing (same as the label under the video): green standing up, orange sitting down.
+    // Colour = what the person is doing (same as the label under the picture): green standing up, orange sitting down.
     const kind = f.el === null ? 'before' : L.stateAt(app.result, f.el).kind;
     c.lineWidth = Math.max(4, W / 180);
+    c.lineCap = 'round';
     c.strokeStyle = kind === 'up' ? 'rgba(52,199,89,.95)' : kind === 'down' ? 'rgba(255,149,0,.95)' : 'rgba(255,255,255,.75)';
     for (const [a, b] of BODY_LINKS) {
       const i = (a - 11) * 3, j = (b - 11) * 3;
@@ -564,25 +573,42 @@ function drawReplay(ms) {
   c.fillText(text, fs / 2, fs * 1.15);
 }
 
-function rvTick() {
-  if ($('replay').hidden) return;
-  drawReplay(rv.currentTime * 1000);
-  const el = rv.currentTime - rec.offsetMs / 1000;
+function rvTick(now) {
+  if ($('replay').hidden || !rec.frames.length) return;
+  const end = rec.frames[rec.frames.length - 1].t;
+  if (player.playing) {
+    player.pos += (now - player.last) * player.rate;
+    if (player.pos >= end) { player.pos = end; player.playing = false; }
+  }
+  player.last = now;
+  const i = frameIndexAt(player.pos);
+  if (i !== player.shown && i !== player.loading) {
+    player.loading = i;
+    const img = rec.frames[i].img;
+    const set = (b) => { if (player.loading !== i) return b?.close?.(); player.bmp?.close?.(); player.bmp = b; player.shown = i; };
+    if (img && window.createImageBitmap) createImageBitmap(img).then(set, () => set(null)); else set(null);
+  }
+  if (player.shown >= 0) drawReplay(rec.frames[player.shown]);
+  const el = (player.pos - rec.offsetMs) / 1000;
   const s = L.stateAt(app.result, el);
   const label = typeof t('st')[s.kind] === 'function' ? t('st')[s.kind](s.n) : t('st')[s.kind];
-  $('rvState').textContent = `${secs(Math.max(-99, el))} s · ${label}`;
+  $('rvState').textContent = `${secs(el)} s · ${label}`;
   $('rvState').className = `state ${s.kind}`;
-  let now = -1;
-  rvEvents.forEach((e, i) => { if (e.v <= rv.currentTime + 0.001) now = i; });
-  document.querySelectorAll('#rvEvents li').forEach((li, i) => li.classList.toggle('now', i === now));
-  $('rvPlay').textContent = rv.paused ? '▶' : '❚❚';
+  let cur = -1;
+  rvEvents.forEach((e, k) => { if (e.v <= player.pos + 1) cur = k; });
+  document.querySelectorAll('#rvEvents li').forEach((li, k) => li.classList.toggle('now', k === cur));
+  $('rvPlay').textContent = player.playing ? '❚❚' : '▶';
   requestAnimationFrame(rvTick);
 }
 
-function rvSeek(dt) {
-  rv.pause();
-  const end = Number.isFinite(rv.duration) ? rv.duration : Infinity;
-  rv.currentTime = Math.min(end, Math.max(0, rv.currentTime + dt));
+function rvGo(ms) {
+  player.playing = false;
+  player.pos = Math.min(rec.frames[rec.frames.length - 1].t, Math.max(0, ms));
+}
+
+function rvStep(d) { // one analysed frame back or forward
+  const i = Math.min(rec.frames.length - 1, Math.max(0, frameIndexAt(player.pos) + d));
+  rvGo(rec.frames[i].t);
 }
 
 function rvSave() {
@@ -599,7 +625,7 @@ function rvSave() {
 // ------------------------------------------------------------ screens
 function show(id) {
   for (const s of ['start', 'camera', 'result', 'replay']) $(s).hidden = s !== id;
-  if (id !== 'replay') $('rv').pause();
+  if (id !== 'replay') player.playing = false;
   window.scrollTo(0, 0);
 }
 
@@ -726,7 +752,7 @@ function processFrame(meta) {
   p.lastTs = ts;
 
   draw(lm);
-  if (rec.recorder) recLog(ts, lm);
+  if (rec.on) recLog(ts, lm);
   step(feat, framing, ts);
 }
 
@@ -884,7 +910,7 @@ function showResult() {
   $('resTimes').innerHTML = reps.map((x, i) => `<tr><td>${i + 1}</td><td>${num(x.upS)} s</td><td>${x.downS === null ? '–' : num(x.downS) + ' s'}</td></tr>`).join('');
   $('resPace').hidden = !r.pace;
   if (r.pace) $('resPace').textContent = t('pace')(num(r.pace.firstUpS), num(r.pace.lastUpS));
-  $('replayBtn').hidden = !rec.url;
+  $('replayBtn').hidden = !rec.frames.length;
   $('resDebug').hidden = !DEBUG;
   showSwing();
   $('resDebug').textContent = `${VERSION} · voice ${pickVoice(app.lang)?.name ?? 'default'} · threshold ${L.CONFIG.chairStand.hipSwingRatio} · hip swing ${r.hipSwing ?? '–'} · tracking ${Math.round((r.quality ?? 0) * 100)}% · ${app.perf.frames} frames · ${app.delegate}`;
@@ -911,22 +937,25 @@ $('version').textContent = VERSION;
 $('goBtn').addEventListener('click', () => { if (app.phase === 'waiting') startCountdown(); });
 $('replayBtn').addEventListener('click', openReplay);
 $('rvClose').addEventListener('click', () => show('result'));
-$('rvPlay').addEventListener('click', () => (rv.paused ? rv.play() : rv.pause()));
-$('rvBack').addEventListener('click', () => rvSeek(-1));
-$('rvFwd').addEventListener('click', () => rvSeek(1));
-$('rvPrev').addEventListener('click', () => rvSeek(-1 / 30));
-$('rvNext').addEventListener('click', () => rvSeek(1 / 30));
+$('rvPlay').addEventListener('click', () => {
+  if (!player.playing && player.pos >= rec.frames[rec.frames.length - 1].t) player.pos = 0; // at the end: start again
+  player.playing = !player.playing;
+});
+$('rvBack').addEventListener('click', () => rvGo(player.pos - 1000));
+$('rvFwd').addEventListener('click', () => rvGo(player.pos + 1000));
+$('rvPrev').addEventListener('click', () => rvStep(-1));
+$('rvNext').addEventListener('click', () => rvStep(1));
 $('rvSpeed').addEventListener('click', () => {
   const speeds = [1, 0.5, 0.25];
-  rv.playbackRate = speeds[(speeds.indexOf(rv.playbackRate) + 1) % speeds.length];
-  $('rvSpeed').textContent = `${String(rv.playbackRate).replace('.', app.lang === 'fr' ? ',' : '.')}×`;
+  player.rate = speeds[(speeds.indexOf(player.rate) + 1) % speeds.length];
+  $('rvSpeed').textContent = `${String(player.rate).replace('.', app.lang === 'fr' ? ',' : '.')}×`;
 });
 $('rvSaveBtn').addEventListener('click', rvSave);
 $('rvEvents').addEventListener('click', (e) => {
   const li = e.target.closest('li');
-  if (li) { rv.pause(); rv.currentTime = Math.max(0, rvEvents[li.dataset.i].v + 0.01); }
+  if (li) rvGo(rvEvents[li.dataset.i].v + 10);
 });
-app.recTest = { rec, recStart, recStop, recLog }; // test hook
+app.recTest = { rec, recStart, recStop, recLog, player, rvGo }; // test hook
 app.showResultFor = (r, recording) => { if (recording) Object.assign(rec, recording); app.result = r; showResult(); }; // test hook (tools/e2e_simple.py)
 </script>
 </body>
