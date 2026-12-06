@@ -83,6 +83,11 @@
   .dots { display: flex; gap: 4px; }
   .dots i { flex: 1; height: 14px; border-radius: 999px; background: #ddebe0; }
   .dots i.on { background: var(--green); }
+  .times { width: 100%; border-collapse: collapse; font-size: 16px; font-variant-numeric: tabular-nums; }
+  .times th { text-align: left; font-size: 13px; font-weight: 800; color: var(--muted); padding: 2px 0 6px; }
+  .times td { padding: 5px 0; border-top: 1px solid #e6f0e8; font-weight: 700; }
+  .times td:first-child, .times th:first-child { width: 36px; color: var(--muted); }
+  .pace { font-size: 18px; font-weight: 800; margin: 0; }
   .tip { background: #fff3cc; color: #5c4300; border-radius: 18px; padding: 12px 16px; font-size: 16px; line-height: 1.3; font-weight: 700; margin: 0; }
 </style>
 </head>
@@ -156,6 +161,11 @@
     <p class="label" data-t="nextTitle"></p>
     <p class="ex" id="resNext"></p>
   </div>
+  <div id="resTimesCard" class="card" hidden>
+    <p class="label" data-t="timesTitle"></p>
+    <p class="pace" id="resPace"></p>
+    <table class="times"><thead><tr><th>#</th><th data-t="upCol"></th><th data-t="downCol"></th></tr></thead><tbody id="resTimes"></tbody></table>
+  </div>
   <p id="resTip" class="tip" hidden></p>
   <p id="resDebug" class="note" hidden></p>
   <div class="grow"></div>
@@ -163,8 +173,8 @@
 </section>
 
 <script type="module">
-import * as L from './logic.js?v=6'; // change the number with every logic.js change, so phones do not keep an old copy
-const VERSION = 'v7';
+import * as L from './logic.js?v=8'; // change the number with every logic.js change, so phones do not keep an old copy
+const VERSION = 'v8';
 const SWING_DEFAULT = L.CONFIG.chairStand.hipSwingRatio;
 
 // ------------------------------------------------------------ settings
@@ -210,6 +220,8 @@ const T = {
     resultTitle: (n) => `${n} fois debout en 30 secondes`,
     bravo: 'Bravo, c’est fait !',
     countLabel: 'fois debout',
+    timesTitle: 'Temps de chaque levée', upCol: 'Se lever', downCol: 'S’asseoir',
+    pace: (a, b) => `Pour se lever : ${a} s au début, ${b} s à la fin.`,
     refTitle: 'Repère pour cet âge et ce sexe',
     refNum: (ref) => `${ref} fois ou plus.`,
     refOk: 'Ce résultat est dans le repère.',
@@ -249,6 +261,8 @@ const T = {
     resultTitle: (n) => `${n} stands in 30 seconds`,
     bravo: 'Well done!',
     countLabel: 'stands',
+    timesTitle: 'Time for each stand', upCol: 'Stand up', downCol: 'Sit down',
+    pace: (a, b) => `To stand up: ${a} s at the start, ${b} s at the end.`,
     refTitle: 'Reference for this age and sex',
     refNum: (ref) => `${ref} times or more.`,
     refOk: 'This result is within the reference.',
@@ -658,6 +672,13 @@ function showResult() {
     $('resRef').textContent = t(score < ref ? 'refBelow' : 'refOk');
     $('resDots').innerHTML = Array.from({ length: ref }, (_, i) => `<i${i < score ? ' class="on"' : ''}></i>`).join('');
   }
+  // Timings per stand: shown to the team for now, to check them against real tests.
+  const reps = (r.reps || []);
+  $('resTimesCard').hidden = !(ok && reps.length);
+  const num = (v) => v === null || v === undefined ? '–' : (app.lang === 'fr' ? String(v.toFixed(2)).replace('.', ',') : v.toFixed(2));
+  $('resTimes').innerHTML = reps.map((x, i) => `<tr><td>${i + 1}</td><td>${num(x.upS)} s</td><td>${x.downS === null ? '–' : num(x.downS) + ' s'}</td></tr>`).join('');
+  $('resPace').hidden = !r.pace;
+  if (r.pace) $('resPace').textContent = t('pace')(num(r.pace.firstUpS), num(r.pace.lastUpS));
   $('resDebug').hidden = !DEBUG;
   showSwing();
   $('resDebug').textContent = `${VERSION} · voice ${pickVoice(app.lang)?.name ?? 'default'} · threshold ${L.CONFIG.chairStand.hipSwingRatio} · hip swing ${r.hipSwing ?? '–'} · tracking ${Math.round((r.quality ?? 0) * 100)}% · ${app.perf.frames} frames · ${app.delegate}`;

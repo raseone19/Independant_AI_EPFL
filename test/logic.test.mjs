@@ -245,6 +245,52 @@ test('chair stand counts nothing when the person only leans or shifts on the sea
   assert.equal(r.stands, 0);
 });
 
+// Timings per stand: rise over upMs, stand still, sit over downMs, stay seated. h = 1 + rise (see runChairHips).
+function rampCycle({ ups, downs, top = 0.85, hold = 400 }) {
+  const segs = []; let t0 = 300;
+  for (let i = 0; i < ups.length; i++) {
+    segs.push([t0, t0 + ups[i], 0, top]); t0 += ups[i] + hold;
+    segs.push([t0, t0 + downs[i], top, 0]); t0 += downs[i] + hold;
+  }
+  return (t) => {
+    for (const [a, b, h0, h1] of segs) {
+      if (t < a) return h0;
+      if (t <= b) return h0 + ((t - a) / (b - a)) * (h1 - h0);
+    }
+    return 0;
+  };
+}
+
+test('chair stand times each stand up and sit down (10% to 90% of the travel)', () => {
+  const ups = [1000, 1000, 1000, 1000, 1000, 1000], downs = [800, 800, 800, 800, 800, 800];
+  const r = runChairHips({ riseAt: rampCycle({ ups, downs }) });
+  assert.equal(r.stands, 6);
+  assert.equal(r.reps.length, 6);
+  for (const rep of r.reps) {
+    assert.ok(Math.abs(rep.upS - 0.8) <= 0.05, `up ${rep.upS}`); // 80% of a 1 s linear rise
+    assert.ok(Math.abs(rep.downS - 0.64) <= 0.05, `down ${rep.downS}`);
+  }
+});
+
+test('chair stand shows fatigue: last stands slower than the first ones', () => {
+  const ups = [900, 900, 1000, 1100, 1300, 1500, 1600, 1700], downs = ups.map(() => 700);
+  const r = runChairHips({ riseAt: rampCycle({ ups, downs, hold: 300 }) });
+  assert.equal(r.stands, 8);
+  assert.ok(r.pace.lastUpS > r.pace.firstUpS + 0.4, JSON.stringify(r.pace));
+});
+
+test('chair stand sees someone dropping into the chair: sit-down much shorter than stand-up', () => {
+  const ups = [1200, 1200, 1200, 1200, 1200], downs = [400, 400, 400, 400, 400];
+  const r = runChairHips({ riseAt: rampCycle({ ups, downs }) });
+  assert.ok(r.pace.meanDownS < r.pace.meanUpS / 2, JSON.stringify(r.pace));
+});
+
+test('chair stand timings ignore pauses seated and standing', () => {
+  const ups = [1000, 1000, 1000, 1000], downs = [1000, 1000, 1000, 1000];
+  const r = runChairHips({ riseAt: rampCycle({ ups, downs, hold: 2500 }) });
+  for (const rep of r.reps) assert.ok(Math.abs(rep.upS - 0.8) <= 0.05, `up ${rep.upS}`);
+});
+
 // ------------------------------------------------------------ balance
 
 function runStage(stage, feetAt, { okAt = () => true } = {}) {

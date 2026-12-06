@@ -338,7 +338,8 @@ export class ChairStandTest {
       t0: t, lastT: t, phase: null, count: 0, standTimes: [], leanMax: 0, leanCycleMax: 0,
       leanPerStand: [], armsMs: 0, armsSuspected: false, frames: 0, good: 0,
       prevAngle: NaN, partial: false, done: false, result: null,
-      torso: 0, ext: NaN, prevH: NaN, hMin: Infinity, hMax: -Infinity,
+      torso: 0, ext: NaN, extT: NaN, prevH: NaN, hMin: Infinity, hMax: -Infinity,
+      series: [], turns: [], // hip height over time, and the lows and highs between stands (for the timings)
     });
   }
 
@@ -371,8 +372,9 @@ export class ChairStandTest {
       let isUp, isDown;
       if (byHips) {
         // Count swings, not positions: up by hipSwingRatio from the last low, then down by as much from the last high.
-        if (this.phase === null) { this.phase = 'down'; this.ext = h; }
-        this.ext = this.phase === 'down' ? Math.min(this.ext, h) : Math.max(this.ext, h);
+        if (this.phase === null) { this.phase = 'down'; this.ext = h; this.extT = el; }
+        if (this.phase === 'down' ? h < this.ext : h > this.ext) { this.ext = h; this.extT = el; }
+        this.series.push([el, h]);
         isUp = h - this.ext >= c.hipSwingRatio;
         isDown = this.ext - h >= c.hipSwingRatio;
       } else {
@@ -386,15 +388,19 @@ export class ChairStandTest {
         this.leanMax = Math.max(this.leanMax, f.trunkLeanDeg);
       }
       if (this.phase === 'down' && isUp) {
+        if (byHips) this.turns.push({ kind: 'low', t: this.extT, h: this.ext });
         this.phase = 'up';
         this.ext = h;
+        this.extT = el;
         this.count++;
         this.standTimes.push(el);
         this.leanPerStand.push(this.leanCycleMax);
         this.leanCycleMax = 0;
       } else if (this.phase === 'up' && isDown) {
+        if (byHips) this.turns.push({ kind: 'high', t: this.extT, h: this.ext });
         this.phase = 'down';
         this.ext = h;
+        this.extT = el;
       }
       if (Number.isFinite(f.wristsAwayRatio) && f.wristsAwayRatio > c.armsAwayRatio) {
         this.armsMs += dt;
@@ -423,6 +429,11 @@ export class ChairStandTest {
 
   _finish() {
     const gaps = this.standTimes.slice(1).map((v, i) => v - this.standTimes[i]);
+    // A low seen after the last high closes that last sit-down, if the person sat before time ran out.
+    if (this.phase === 'down' && this.turns.length && this.turns[this.turns.length - 1].kind === 'high') {
+      this.turns.push({ kind: 'low', t: this.extT, h: this.ext, open: true });
+    }
+    const reps = repTimings(this.series, this.turns);
     this.done = true;
     this.result = {
       test: 'chair_stand_30s',
@@ -434,10 +445,66 @@ export class ChairStandTest {
       trunkLeanPerStandDeg: this.leanPerStand.map((v) => round(v, 0)),
       armsUsedSuspected: this.armsSuspected,
       hipSwing: this.hMax > this.hMin ? round(this.hMax - this.hMin, 2) : null, // largest hip travel seen, in torso lengths
+      reps, // per stand: seconds to stand up and to sit down (null when not measured)
+      pace: paceChange(reps),
       ...qualityOf(this.frames, this.good, this.q),
     };
     return this.result;
   }
+}
+
+/**
+ * Seconds to stand up and to sit down for each stand, from the hip height series and the
+ * lows and highs between stands. Each movement is timed from 10% to 90% of its own travel,
+ * so a pause seated or standing does not count. A sit-down is only timed if a low followed
+ * (the last one is often cut off at 30 s).
+ */
+export function repTimings(series, turns) {
+  const at = (i0, test) => { for (let i = i0; i < series.length; i++) if (test(series[i][1])) return i; return -1; };
+  const back = (i0, iMin, test) => { for (let i = i0; i >= iMin; i--) if (test(series[i][1])) return i; return -1; };
+  const idx = (t) => { let i = 0; while (i < series.length - 1 && series[i][0] < t) i++; return i; };
+  // time at which h crosses level between samples i and i+1 (linear)
+  const cross = (i, level) => {
+    const [t0, h0] = series[i], [t1, h1] = series[Math.min(i + 1, series.length - 1)];
+    return h1 === h0 ? t0 : t0 + ((level - h0) / (h1 - h0)) * (t1 - t0);
+  };
+  const reps = [];
+  for (let k = 0; k < turns.length; k++) {
+    const lo = turns[k];
+    if (lo.kind !== 'low') continue;
+    const hi = turns[k + 1];
+    if (!hi || hi.kind !== 'high') continue;
+    const next = turns[k + 2] && turns[k + 2].kind === 'low' ? turns[k + 2] : null;
+    const rec = { upS: null, downS: null };
+    const A = hi.h - lo.h;
+    if (A > 0) {
+      const iLo = idx(lo.t), a = lo.h + 0.1 * A, b = lo.h + 0.9 * A;
+      const iB = at(iLo, (h) => h >= b);
+      const iA = iB > 0 ? back(iB - 1, iLo, (h) => h <= a) : -1;
+      if (iA >= 0) rec.upS = round((cross(iB - 1, b) - cross(iA, a)) / 1000, 2);
+    }
+    if (next) {
+      const D = hi.h - next.h;
+      if (D > 0) {
+        const iHi = idx(hi.t), c = hi.h - 0.1 * D, d = next.h + 0.1 * D;
+        const iD = at(iHi, (h) => h <= d);
+        const iC = iD > 0 ? back(iD - 1, iHi, (h) => h >= c) : -1;
+        if (iC >= 0) rec.downS = round((cross(iD - 1, d) - cross(iC, c)) / 1000, 2);
+      }
+    }
+    reps.push(rec);
+  }
+  return reps;
+}
+
+/** Average time to stand up over the first and the last stands (3 each, fewer if there are fewer than 6). */
+export function paceChange(reps) {
+  const ups = reps.map((r) => r.upS).filter((v) => v !== null);
+  const n = Math.min(3, Math.floor(ups.length / 2));
+  if (n < 2) return null;
+  const first = mean(ups.slice(0, n)), last = mean(ups.slice(-n));
+  const downs = reps.map((r) => r.downS).filter((v) => v !== null);
+  return { n, firstUpS: round(first, 2), lastUpS: round(last, 2), meanUpS: round(mean(ups), 2), meanDownS: downs.length ? round(mean(downs), 2) : null };
 }
 
 // ---------------------------------------------------------------- 4-stage balance

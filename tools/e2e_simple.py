@@ -27,7 +27,7 @@ def main():
     httpd = http.server.ThreadingHTTPServer(("127.0.0.1", a.port), functools.partial(Handler, directory=a.app))
     threading.Thread(target=httpd.serve_forever, daemon=True).start()
     report = {"page_errors": [], "steps": {}}
-    result = lambda stands, reliable=True, arms=False: {"stands": stands, "reliable": reliable, "armsUsedSuspected": arms, "quality": 0.95}
+    result = lambda stands, reliable=True, arms=False: {"stands": stands, "reliable": reliable, "armsUsedSuspected": arms, "quality": 0.95, "reps": [{"upS": 0.8 + 0.05 * i, "downS": 0.6 if i < stands - 1 else None} for i in range(stands)], "pace": {"n": 3, "firstUpS": 0.85, "lastUpS": 1.1, "meanUpS": 0.95, "meanDownS": 0.6} if stands >= 4 else None}
 
     with sync_playwright() as p:
         browser = p.chromium.launch(executable_path=a.chrome, headless=True)
@@ -47,7 +47,7 @@ def main():
         page.select_option("#age", "75-79"); page.select_option("#sex", "F")
         for name, r in (("below", result(7, arms=True)), ("within", result(12)), ("zero", result(0)), ("not_seen", result(0, reliable=False))):
             page.evaluate("(r) => window.__app.showResultFor(r)", r)
-            report["steps"][name] = page.evaluate("""() => Object.fromEntries(['resNumber','resTitle','resRefNum','resRef','resNext','resTip']
+            report["steps"][name] = page.evaluate("""() => Object.fromEntries(['resNumber','resTitle','resRefNum','resRef','resNext','resTip','resPace']
                 .map(id => [id, document.getElementById(id).closest('[hidden]') ? null : document.getElementById(id).textContent]))""")
             report["steps"][name]["dots"] = page.evaluate("() => [document.querySelectorAll('#resDots i.on').length, document.querySelectorAll('#resDots i').length]")
             page.screenshot(path=str(out / f"2_result_{name}.png"), full_page=True)
