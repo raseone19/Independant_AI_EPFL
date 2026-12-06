@@ -90,7 +90,8 @@
   .pace { font-size: 18px; font-weight: 800; margin: 0; }
   .second { width: 100%; min-height: 58px; border: 2px solid var(--line); border-radius: 20px; background: var(--card); color: var(--ink); font-size: 19px; font-weight: 800; cursor: pointer; display: flex; align-items: center; justify-content: center; text-decoration: none; }
   /* replay screen (debug) */
-  #rv { width: 100%; max-height: 52vh; border-radius: 18px; background: #000; }
+  #rvBox { position: relative; width: 100%; margin: 0 auto; border-radius: 18px; overflow: hidden; background: #000; }
+  #rv, #rvSkel { position: absolute; inset: 0; width: 100%; height: 100%; }
   .state { font-size: 24px; font-weight: 900; margin: 0; text-align: center; font-variant-numeric: tabular-nums; }
   .state.up { color: var(--green); } .state.down { color: #b5651d; }
   .ctrls { display: flex; gap: 8px; }
@@ -188,7 +189,7 @@
 
 <!-- 4. Replay of the test, with the skeleton (for the team, to check the counting) -->
 <section id="replay" class="page" hidden>
-  <video id="rv" playsinline muted></video>
+  <div id="rvBox"><video id="rv" playsinline muted></video><canvas id="rvSkel"></canvas></div>
   <p class="state" id="rvState"></p>
   <div class="ctrls">
     <button id="rvBack">« 1 s</button>
@@ -203,8 +204,8 @@
 </section>
 
 <script type="module">
-import * as L from './logic.js?v=9'; // change the number with every logic.js change, so phones do not keep an old copy
-const VERSION = 'v9';
+import * as L from './logic.js?v=10'; // change the number with every logic.js change, so phones do not keep an old copy
+const VERSION = 'v10';
 const SWING_DEFAULT = L.CONFIG.chairStand.hipSwingRatio;
 
 // ------------------------------------------------------------ settings
@@ -434,51 +435,39 @@ function guide(key, text = t(key), cls = '') {
 const later = (fn, ms) => { app.timers.push(setTimeout(fn, ms)); };
 const clearTimers = () => { app.timers.forEach(clearTimeout); app.timers = []; };
 
-// ------------------------------------------------------------ recording (video + skeleton, kept on the phone only)
-const rec = { canvas: document.createElement('canvas'), recorder: null, chunks: [], url: null, mime: '', t0: 0, offsetMs: 0 };
-rec.ctx = rec.canvas.getContext('2d');
+// ------------------------------------------------------------ recording (kept on the phone only)
+// The camera is recorded as it is (light for the phone, smooth video). The skeleton points of each
+// analysed frame are kept beside it, and drawn back on top of the video in the replay.
+const BODY_LINKS = [[11,12],[11,13],[13,15],[15,17],[15,19],[15,21],[17,19],[12,14],[14,16],[16,18],[16,20],[16,22],[18,20],[11,23],[12,24],[23,24],[23,25],[24,26],[25,27],[26,28],[27,29],[28,30],[29,31],[30,32],[27,31],[28,32]];
+const rec = { recorder: null, chunks: [], url: null, mime: '', t0: 0, offsetMs: 0, frames: [], mirror: false, w: 0, h: 0 };
 
 function recMime() {
-  if (!window.MediaRecorder || !rec.canvas.captureStream) return null;
+  if (!window.MediaRecorder) return null;
   return ['video/mp4;codecs=avc1', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm'].find((m) => MediaRecorder.isTypeSupported?.(m)) ?? null;
 }
 
 function recStart() {
   recDrop();
   const mime = recMime();
-  if (!mime || !video.videoWidth) return;
-  const s = Math.min(1, 960 / video.videoWidth);
-  rec.canvas.width = Math.round(video.videoWidth * s);
-  rec.canvas.height = Math.round(video.videoHeight * s);
-  rec.t0 = performance.now();
-  recFrame(rec.t0);
+  if (!mime || !app.stream) return;
   try {
-    rec.recorder = new MediaRecorder(rec.canvas.captureStream(30), { mimeType: mime, videoBitsPerSecond: 2500000 });
+    rec.recorder = new MediaRecorder(app.stream, { mimeType: mime, videoBitsPerSecond: 2500000 });
   } catch (e) { console.warn('no recording', e); rec.recorder = null; return; }
-  rec.mime = mime;
-  rec.chunks = [];
+  Object.assign(rec, { mime, chunks: [], frames: [], mirror: video.classList.contains('mirror'), w: video.videoWidth, h: video.videoHeight });
   rec.recorder.ondataavailable = (e) => { if (e.data.size) rec.chunks.push(e.data); };
   rec.recorder.start(1000);
+  rec.t0 = performance.now();
 }
 
-// One frame of the recording: the camera picture, the skeleton, and a stamp with the test time, the count and h.
-function recFrame(now) {
-  const c = rec.ctx, W = rec.canvas.width, H = rec.canvas.height;
-  c.save();
-  if (video.classList.contains('mirror')) { c.translate(W, 0); c.scale(-1, 1); }
-  c.drawImage(video, 0, 0, W, H);
-  if (canvas.width) c.drawImage(canvas, 0, 0, W, H);
-  c.restore();
+// Keep the skeleton of one analysed frame, with the test time, the count and h at that moment.
+function recLog(ts, lm) {
   const run = app.runner;
-  const text = run
-    ? `${((now - run.t0) / 1000).toFixed(2)} s · ${run.count} · h ${Number.isFinite(run.prevH) ? run.prevH.toFixed(2) : '–'}`
-    : `${t('st').before}`;
-  const fs = Math.round(H / 18);
-  c.font = `800 ${fs}px system-ui, sans-serif`;
-  c.fillStyle = 'rgba(0,0,0,.6)';
-  c.fillRect(0, 0, c.measureText(text).width + fs, fs * 1.6);
-  c.fillStyle = '#fff';
-  c.fillText(text, fs / 2, fs * 1.15);
+  const p = [];
+  if (lm) for (let i = 11; i < 33; i++) p.push(+lm[i].x.toFixed(4), +lm[i].y.toFixed(4), +(lm[i].visibility ?? 1).toFixed(2));
+  rec.frames.push({
+    t: ts - rec.t0, p, ok: app.framingOk,
+    el: run ? (ts - run.t0) / 1000 : null, n: run ? run.count : null, h: run && Number.isFinite(run.prevH) ? run.prevH : null,
+  });
 }
 
 function recStop() {
@@ -500,10 +489,13 @@ function recDrop() {
   if (rec.url) URL.revokeObjectURL(rec.url);
   rec.url = null;
   rec.chunks = [];
+  rec.frames = [];
 }
 
 // ------------------------------------------------------------ replay
 const rv = $('rv');
+const rvCanvas = $('rvSkel');
+const rvCtx = rvCanvas.getContext('2d');
 let rvEvents = [];
 const secs = (v) => (app.lang === 'fr' ? v.toFixed(2).replace('.', ',') : v.toFixed(2));
 
@@ -512,7 +504,12 @@ function openReplay() {
   const r = app.result;
   rv.src = rec.url;
   rv.playbackRate = 1;
+  rv.classList.toggle('mirror', rec.mirror);
   $('rvSpeed').textContent = '1×';
+  const w = rec.w || 16, hh = rec.h || 9;
+  rvCanvas.width = w; rvCanvas.height = hh;
+  $('rvBox').style.aspectRatio = `${w} / ${hh}`;
+  $('rvBox').style.width = `min(100%, calc(52vh * ${w / hh}))`;
   // Videos recorded by Chrome have no length until we jump to the end once: needed to move in them.
   rv.onloadedmetadata = () => {
     if (rv.duration !== Infinity) return;
@@ -526,8 +523,47 @@ function openReplay() {
   rvTick();
 }
 
+// The analysed frame closest to video time ms (frames are in time order).
+function frameAt(ms) {
+  const f = rec.frames;
+  if (!f.length) return null;
+  let lo = 0, hi = f.length - 1;
+  while (lo < hi) { const mid = (lo + hi) >> 1; if (f[mid].t < ms) lo = mid + 1; else hi = mid; }
+  if (lo > 0 && ms - f[lo - 1].t < f[lo].t - ms) lo--;
+  return f[lo];
+}
+
+function drawReplay(ms) {
+  const c = rvCtx, W = rvCanvas.width, H = rvCanvas.height;
+  c.clearRect(0, 0, W, H);
+  const f = frameAt(ms);
+  if (!f || Math.abs(f.t - ms) > 200) return; // no analysed frame near this moment: nothing drawn
+  const X = (x) => (rec.mirror ? 1 - x : x) * W;
+  if (f.p.length) {
+    c.lineWidth = Math.max(3, W / 260);
+    c.lineCap = 'round';
+    c.strokeStyle = f.ok ? 'rgba(52,199,89,.9)' : 'rgba(255,255,255,.7)';
+    for (const [a, b] of BODY_LINKS) {
+      const i = (a - 11) * 3, j = (b - 11) * 3;
+      if (f.p[i + 2] < 0.4 || f.p[j + 2] < 0.4) continue;
+      c.beginPath();
+      c.moveTo(X(f.p[i]), f.p[i + 1] * H);
+      c.lineTo(X(f.p[j]), f.p[j + 1] * H);
+      c.stroke();
+    }
+  }
+  const text = f.el === null ? t('st').before : `${f.el.toFixed(2)} s · ${f.n} · h ${f.h === null ? '–' : f.h.toFixed(2)}`;
+  const fs = Math.round(H / 18);
+  c.font = `800 ${fs}px system-ui, sans-serif`;
+  c.fillStyle = 'rgba(0,0,0,.6)';
+  c.fillRect(0, 0, c.measureText(text).width + fs, fs * 1.6);
+  c.fillStyle = '#fff';
+  c.fillText(text, fs / 2, fs * 1.15);
+}
+
 function rvTick() {
   if ($('replay').hidden) return;
+  drawReplay(rv.currentTime * 1000);
   const el = rv.currentTime - rec.offsetMs / 1000;
   const s = L.stateAt(app.result, el);
   const label = typeof t('st')[s.kind] === 'function' ? t('st')[s.kind](s.n) : t('st')[s.kind];
@@ -687,7 +723,7 @@ function processFrame(meta) {
   p.lastTs = ts;
 
   draw(lm);
-  if (rec.recorder) recFrame(ts);
+  if (rec.recorder) recLog(ts, lm);
   step(feat, framing, ts);
 }
 
@@ -887,7 +923,7 @@ $('rvEvents').addEventListener('click', (e) => {
   const li = e.target.closest('li');
   if (li) { rv.pause(); rv.currentTime = Math.max(0, rvEvents[li.dataset.i].v + 0.01); }
 });
-app.recTest = { rec, recStart, recStop, recFrame }; // test hook
+app.recTest = { rec, recStart, recStop, recLog }; // test hook
 app.showResultFor = (r, recording) => { if (recording) Object.assign(rec, recording); app.result = r; showResult(); }; // test hook (tools/e2e_simple.py)
 </script>
 </body>

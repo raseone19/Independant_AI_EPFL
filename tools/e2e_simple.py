@@ -57,17 +57,20 @@ def main():
         rr = dict(result(2), reps=reps, standTimesS=[0.9, 3.3])
         report["steps"]["replay_record"] = page.evaluate("""async () => {
             const v = document.getElementById('video');
-            v.srcObject = await navigator.mediaDevices.getUserMedia({ video: { width: 640, height: 480 } });
+            const A = window.__app, T = A.recTest;
+            A.stream = await navigator.mediaDevices.getUserMedia({ video: { width: 640, height: 480 } });
+            v.srcObject = A.stream;
             await v.play();
-            const T = window.__app.recTest;
             T.recStart();
             const t0 = performance.now() + 500;
-            window.__app.runner = { t0, count: 0, prevH: 0.4 };
+            A.runner = { t0, count: 0, prevH: 0.4 };
             T.rec.offsetMs = t0 - T.rec.t0;
-            await new Promise((ok) => { const loop = () => { const n = performance.now(); window.__app.runner.count = n - t0 > 900 ? 1 : 0; T.recFrame(n); n - t0 < 4000 ? requestAnimationFrame(loop) : ok(); }; loop(); });
+            // a stick figure whose hips move up and down, logged at ~15 frames per second like a slow phone
+            const lm = (k) => Array.from({ length: 33 }, (_, i) => ({ x: 0.5 + (i % 2 ? 0.05 : -0.05), y: i < 23 ? 0.3 + 0.01 * i - k : i < 25 ? 0.55 - k : 0.65 + 0.03 * (i - 25), visibility: 0.9 }));
+            await new Promise((ok) => { const loop = () => { const n = performance.now(); A.runner.count = n - t0 > 900 ? 1 : 0; T.recLog(n, lm(0.1 * Math.sin((n - t0) / 300))); n - t0 < 4000 ? setTimeout(loop, 66) : ok(); }; loop(); });
             await T.recStop();
-            v.srcObject.getTracks().forEach((tr) => tr.stop());
-            return { mime: T.rec.mime, url: !!T.rec.url, chunks: T.rec.chunks.length, offset: Math.round(T.rec.offsetMs) };
+            A.stream.getTracks().forEach((tr) => tr.stop());
+            return { mime: T.rec.mime, url: !!T.rec.url, chunks: T.rec.chunks.length, frames: T.rec.frames.length, offset: Math.round(T.rec.offsetMs) };
         }""")
         page.evaluate("(r) => window.__app.showResultFor(r)", rr)
         report["steps"]["replay_button"] = page.is_visible("#replayBtn")
