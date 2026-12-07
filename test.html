@@ -81,7 +81,7 @@
   #bottom { position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; padding: 0 20px max(22px, env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 16px; }
   #controls { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
   #stopBtn, #goBtn, #flipBtn { min-height: 60px; padding: 0 22px; border: 0; border-radius: 20px; background: #fff; color: var(--ink); font-size: 20px; font-weight: 800; cursor: pointer; }
-  #flipBtn { display: flex; align-items: center; gap: 8px; background: rgba(255,255,255,.18); color: #fff; }
+  #flipBtn { align-self: center; display: flex; align-items: center; gap: 10px; min-height: 54px; background: rgba(255,255,255,.2); color: #fff; white-space: nowrap; }
   #flipBtn[hidden] { display: none; }
   #goBtn { background: var(--green); color: #fff; }
   #timeLeft { font-size: 34px; font-weight: 900; text-shadow: 0 2px 12px rgba(0,0,0,.7); }
@@ -221,9 +221,9 @@
   <div id="msg"></div>
   <div id="counter"><div id="count"></div><div id="countLabel" data-t="countLabel" hidden></div></div>
   <div id="bottom">
+    <button id="flipBtn" type="button" hidden><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h3l2-3h8l2 3h3v13H3z"></path><path d="M9 13a3 3 0 0 1 5.2-2"></path><path d="M15 13a3 3 0 0 1-5.2 2"></path><path d="M14.5 9.5v1.7h-1.7"></path><path d="M9.5 16.5v-1.7h1.7"></path></svg><span data-t="flip"></span></button>
     <div id="controls">
       <button id="stopBtn" data-t="stop"></button>
-      <button id="flipBtn" type="button" hidden><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h3l2-3h8l2 3h3v13H3z"></path><path d="M9 13a3 3 0 0 1 5.2-2"></path><path d="M15 13a3 3 0 0 1-5.2 2"></path><path d="M14.5 9.5v1.7h-1.7"></path><path d="M9.5 16.5v-1.7h1.7"></path></svg><span data-t="flip"></span></button>
       <button id="goBtn" data-t="startNow" hidden></button>
       <div id="timeLeft"></div>
     </div>
@@ -310,8 +310,8 @@
 </section>
 
 <script type="module">
-import * as L from './logic.js?v=18'; // change the number with every logic.js change, so phones do not keep an old copy
-const VERSION = 'v18';
+import * as L from './logic.js?v=19'; // change the number with every logic.js change, so phones do not keep an old copy
+const VERSION = 'v19';
 const SWING_DEFAULT = L.CONFIG.chairStand.hipSwingRatio;
 
 // ------------------------------------------------------------ settings
