@@ -2,20 +2,21 @@
 
 A phone web app for older adults and Spitex visits. The phone camera and an on-device pose model (MediaPipe Pose Landmarker) watch the person; simple rules count and time the movements. No video is recorded or sent.
 
-Two pages:
+Three pages:
 
-- **`index.html`, the simple screen.** One exercise, the 30-second chair stand. Spoken guidance in French or English, age, sex and camera set on the start screen, a hands-free start once the person is seated and fully in view (or the **Start now** button), a big counter that also counts out loud, then the result, the reference for that age and sex, and the next exercise.
+- **`index.html`, the landing page.** Welcome, the team's goal, the three tests (chair stand available, Timed Up and Go and 4-stage balance marked "coming soon"), and a notice that this is a course prototype, not a medical device. **Start test** opens `test.html`.
+- **`test.html`, the simple screen.** One exercise, the 30-second chair stand. Spoken guidance in French or English, age, sex and camera set on the start screen, a hands-free start once the person is seated and fully in view (or the **Start now** button), a big counter that also counts out loud, then the result, the reference for that age and sex, and the next exercise.
 - **`nurse.html`, the full nurse version.** Timed Up and Go, 30-second chair stand and 4-stage balance, a report with CDC references and the trend against the last visit, proposed exercise levels and a session JSON.
 
 ## Live app
 
-**https://raseone19.github.io/Independant_AI_EPFL/** (the nurse version is at `/nurse.html`)
+**https://raseone19.github.io/Independant_AI_EPFL/** (landing page). The chair stand test is at `/test.html`, the nurse version at `/nurse.html`.
 
 The camera needs HTTPS, which GitHub Pages provides. To turn Pages on once: make the repo public (or use GitHub Pro), then **Settings > Pages**, Source "Deploy from a branch", branch `main`, folder `/ (root)`, Save. Every push to `main` updates the live app.
 
 ## Running a test with the simple screen
 
-1. Open the link on the phone. Set the person's age band and sex, and the camera (front if the person places the phone, back if you film them).
+1. Open the link on the phone and tap **Start test** under Chair stand (or open `/test.html` directly). Set the person's age band and sex, and the camera (front if the person places the phone, back if you film them).
 2. Place the phone so it sees the whole body: upright, 2 to 3 metres away, a little to the side.
 3. Tap **Start**. The person sits down, arms crossed on the chest. The app starts by itself; if it does not, tap **Start now**.
 4. It counts out loud for 30 s. Count the stands by hand at the same time and note both numbers.
@@ -57,7 +58,8 @@ Double-clicking the HTML file does not work: the browser blocks the code from lo
 
 | File | What it is |
 | --- | --- |
-| `index.html` | Simple screen for user tests (chair stand only) |
+| `index.html` | Landing page: goal, the three tests, not-a-medical-device notice |
+| `test.html` | Simple screen for user tests (chair stand only) |
 | `nurse.html` | Full nurse version: camera or video file, 3 tests, report, levels, JSON export |
 | `logic.js` | The rules, shared by both pages: features, 1€ filter, framing check, the three test state machines, CDC references, level proposals |
 | `test/logic.test.mjs` | 35 unit tests on synthetic movements |

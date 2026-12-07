@@ -1,0 +1,962 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#f2f8f1" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800;900&display=swap" />
+<link rel="icon" href="data:," />
+<title>Se lever de la chaise</title>
+<style>
+  :root {
+    --bg: #f2f8f1; --card: #ffffff; --ink: #17332a; --muted: #4a6157; --line: #cfe6d6;
+    --green: #1b7a50; --green-dark: #125c3b; --green-deep: #14603f; --mint: #ddf2e4;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; min-height: 100%; background: var(--bg); color: var(--ink); font: 500 19px/1.35 Nunito, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; -webkit-text-size-adjust: 100%; }
+  button, input, select { font: inherit; color: inherit; }
+  [hidden] { display: none !important; }
+
+  .page {
+    max-width: 520px; min-height: 100vh; min-height: 100dvh; margin: 0 auto; display: flex; flex-direction: column; gap: 14px;
+    padding: max(22px, env(safe-area-inset-top)) max(22px, env(safe-area-inset-right)) max(22px, env(safe-area-inset-bottom)) max(22px, env(safe-area-inset-left));
+  }
+  .top { display: flex; align-items: center; justify-content: space-between; }
+  .brand { display: flex; align-items: center; gap: 8px; font-weight: 900; font-size: 20px; color: var(--green-deep); }
+  .langs { display: flex; background: var(--card); border-radius: 999px; padding: 4px; }
+  .lang { min-height: 44px; padding: 0 16px; border: 0; border-radius: 999px; background: transparent; color: var(--muted); font-size: 16px; font-weight: 800; cursor: pointer; }
+  .lang[aria-pressed="true"] { background: var(--green); color: #fff; }
+  h1 { font-size: clamp(32px, 9vw, 40px); line-height: 1.1; font-weight: 900; margin: 6px 0 0; }
+  .lead { font-size: 19px; color: var(--muted); margin: -8px 0 0; }
+  .steps { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
+  .steps li { display: flex; gap: 14px; align-items: center; background: var(--card); border-radius: 20px; padding: 11px 14px; font-size: 18px; line-height: 1.3; }
+  .steps b { font-weight: 800; }
+  .steps .n { flex: 0 0 40px; height: 40px; border-radius: 50%; background: var(--mint); color: var(--green-deep); display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 20px; }
+  .setup { display: flex; gap: 10px; }
+  .setup label { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; color: var(--muted); font-size: 15px; font-weight: 700; }
+  .pick { position: relative; display: block; }
+  .pick select { width: 100%; height: 52px; padding: 0 30px 0 12px; border: 2px solid var(--line); border-radius: 16px; background: var(--card); color: var(--ink); font-size: 17px; font-weight: 700; appearance: none; -webkit-appearance: none; }
+  .pick svg { position: absolute; right: 12px; top: 17px; pointer-events: none; }
+  .grow { flex: 1; }
+  .big { width: 100%; min-height: 76px; border: 0; border-radius: 26px; background: var(--green); color: #fff; font-size: 26px; font-weight: 900; box-shadow: 0 6px 0 var(--green-dark); margin-bottom: 6px; cursor: pointer; }
+  .big:active { transform: translateY(4px); box-shadow: 0 2px 0 var(--green-dark); }
+  .note { font-size: 15px; color: var(--muted); margin: 0; text-align: center; }
+  .tune { background: var(--card); border-radius: 20px; padding: 4px 16px; font-size: 15px; color: var(--muted); }
+  .tune summary { min-height: 44px; display: flex; align-items: center; justify-content: space-between; font-weight: 700; cursor: pointer; list-style: none; }
+  .tune summary::-webkit-details-marker { display: none; }
+  .tune .val { font-weight: 900; color: var(--green-deep); }
+  .tune input[type=range] { width: 100%; height: 44px; accent-color: var(--green); }
+  .tune p { margin: 0 0 10px; line-height: 1.35; }
+  .tune button { min-height: 44px; padding: 0 16px; margin-bottom: 10px; border: 2px solid var(--line); border-radius: 14px; background: var(--card); font-weight: 800; cursor: pointer; }
+  .error { color: #b3261e; font-size: 18px; font-weight: 700; margin: 0; text-align: center; }
+
+  /* camera screen */
+  #camera { position: fixed; inset: 0; background: #24362e; overflow: hidden; color: #fff; }
+  #camera video, #camera canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+  .mirror { transform: scaleX(-1); }
+  #msg {
+    position: absolute; left: 0; right: 0; top: 0; z-index: 2; background: rgba(23,51,42,.82); text-align: center; border-radius: 0 0 28px 28px;
+    padding: max(22px, env(safe-area-inset-top)) 20px 20px; font-size: clamp(24px, 6.4vw, 38px); font-weight: 800; line-height: 1.2;
+  }
+  #msg.ok { background: var(--green); }
+  #counter { position: absolute; inset: 0; z-index: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-shadow: 0 4px 28px rgba(0,0,0,.65); pointer-events: none; }
+  #count { font-weight: 900; line-height: 1; font-size: min(36vh, 50vw); }
+  #countLabel { font-size: 22px; font-weight: 700; color: #bfe5cd; }
+  #bottom { position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; padding: 0 20px max(22px, env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 16px; }
+  #controls { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  #stopBtn, #goBtn { min-height: 60px; padding: 0 24px; border: 0; border-radius: 20px; background: #fff; color: var(--ink); font-size: 20px; font-weight: 800; cursor: pointer; }
+  #goBtn { background: var(--green); color: #fff; }
+  #timeLeft { font-size: 34px; font-weight: 900; text-shadow: 0 2px 12px rgba(0,0,0,.7); }
+  #bar { height: 14px; border-radius: 999px; background: #3c5247; overflow: hidden; }
+  #barFill { height: 100%; width: 0; border-radius: 999px; background: #7bd39b; transition: width .2s linear; }
+
+  /* result screen */
+  .hero { display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; }
+  .resultNumber { width: 148px; height: 148px; border-radius: 50%; background: var(--mint); color: var(--green-deep); display: flex; align-items: center; justify-content: center; font-size: 96px; font-weight: 900; line-height: 1; }
+  .hero h1 { font-size: 28px; line-height: 1.15; margin: 0; }
+  .bravo { margin: 0; font-size: 19px; font-weight: 700; color: var(--green); }
+  .card { background: var(--card); border-radius: 22px; padding: 16px 18px; display: flex; flex-direction: column; gap: 8px; }
+  .card .label { color: var(--muted); font-size: 15px; font-weight: 700; margin: 0; }
+  .card .ex { font-size: 21px; line-height: 1.25; font-weight: 800; margin: 0; }
+  .card .ref { font-size: 18px; line-height: 1.3; margin: 0; }
+  .dots { display: flex; gap: 4px; }
+  .dots i { flex: 1; height: 14px; border-radius: 999px; background: #ddebe0; }
+  .dots i.on { background: var(--green); }
+  .times { width: 100%; border-collapse: collapse; font-size: 16px; font-variant-numeric: tabular-nums; }
+  .times th { text-align: left; font-size: 13px; font-weight: 800; color: var(--muted); padding: 2px 0 6px; }
+  .times td { padding: 5px 0; border-top: 1px solid #e6f0e8; font-weight: 700; }
+  .times td:first-child, .times th:first-child { width: 36px; color: var(--muted); }
+  .pace { font-size: 18px; font-weight: 800; margin: 0; }
+  .second { width: 100%; min-height: 58px; border: 2px solid var(--line); border-radius: 20px; background: var(--card); color: var(--ink); font-size: 19px; font-weight: 800; cursor: pointer; display: flex; align-items: center; justify-content: center; text-decoration: none; }
+  /* replay screen (debug) */
+  #rvBox { position: relative; width: 100%; margin: 0 auto; border-radius: 18px; overflow: hidden; background: #000; }
+  #rvSkel { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .state { font-size: 24px; font-weight: 900; margin: 0; text-align: center; font-variant-numeric: tabular-nums; }
+  .state.up { color: var(--green); } .state.down { color: #d97a00; }
+  .ctrls { display: flex; gap: 8px; }
+  .ctrls button { flex: 1; min-height: 52px; padding: 0 4px; border: 2px solid var(--line); border-radius: 14px; background: var(--card); color: var(--ink); font-size: 16px; font-weight: 800; cursor: pointer; }
+  .ctrls #rvPlay { background: var(--green); border-color: var(--green); color: #fff; font-size: 20px; }
+  .events { list-style: none; margin: 0; padding: 0; font-size: 16px; font-weight: 700; }
+  .events li { display: flex; gap: 10px; padding: 8px 6px; border-top: 1px solid #e6f0e8; cursor: pointer; }
+  .events li:first-child { border-top: 0; }
+  .events li.now { background: var(--mint); border-radius: 10px; }
+  .events time { width: 64px; flex: none; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .tip { background: #fff3cc; color: #5c4300; border-radius: 18px; padding: 12px 16px; font-size: 16px; line-height: 1.3; font-weight: 700; margin: 0; }
+</style>
+</head>
+<body>
+
+<!-- 1. Start -->
+<section id="start" class="page">
+  <div class="top">
+    <div class="brand"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#1b7a50" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19c0-8 5-13 14-14 0 9-5 14-14 14z"></path><path d="M5 19c3-4 6-7 10-9"></path></svg>Independ</div>
+    <div class="langs" role="group" aria-label="Langue / Language">
+      <button class="lang" data-lang="fr" aria-label="Français">FR</button>
+      <button class="lang" data-lang="en" aria-label="English">EN</button>
+    </div>
+  </div>
+  <h1 data-t="title"></h1>
+  <p class="lead" data-t="subtitle"></p>
+  <ol class="steps">
+    <li><span class="n">1</span><span><b data-t="step1a"></b> <span data-t="step1b"></span></span></li>
+    <li><span class="n">2</span><span><b data-t="step2a"></b> <span data-t="step2b"></span></span></li>
+    <li><span class="n">3</span><span><b data-t="step3a"></b> <span data-t="step3b"></span></span></li>
+  </ol>
+  <div class="setup">
+    <label><span data-t="age"></span><span class="pick"><select id="age"></select><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1b7a50" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"></path></svg></span></label>
+    <label><span data-t="sex"></span><span class="pick"><select id="sex"><option value="F" data-t="woman"></option><option value="M" data-t="man"></option></select><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1b7a50" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"></path></svg></span></label>
+    <label><span data-t="cam"></span><span class="pick"><select id="cam"><option value="user" data-t="front"></option><option value="environment" data-t="back"></option></select><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1b7a50" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"></path></svg></span></label>
+  </div>
+  <p id="startError" class="error" hidden></p>
+  <div class="grow"></div>
+  <button id="startBtn" class="big" data-t="start"></button>
+  <p class="note" data-t="privacy"></p>
+  <details class="tune">
+    <summary><span data-t="tune"></span><span class="val" id="swingVal"></span></summary>
+    <label for="swing" data-t="tuneLabel"></label>
+    <input id="swing" type="range" min="0.15" max="0.60" step="0.05" />
+    <p data-t="tuneHelp"></p>
+    <p id="lastSwing" hidden></p>
+    <button id="swingReset" type="button" data-t="tuneReset"></button>
+  </details>
+  <p class="note" id="version"></p>
+</section>
+
+<!-- 2. Camera -->
+<section id="camera" hidden>
+  <video id="video" class="mirror" playsinline muted autoplay></video>
+  <canvas id="overlay" class="mirror"></canvas>
+  <div id="msg"></div>
+  <div id="counter"><div id="count"></div><div id="countLabel" data-t="countLabel" hidden></div></div>
+  <div id="bottom">
+    <div id="controls">
+      <button id="stopBtn" data-t="stop"></button>
+      <button id="goBtn" data-t="startNow" hidden></button>
+      <div id="timeLeft"></div>
+    </div>
+    <div id="bar"><div id="barFill"></div></div>
+  </div>
+</section>
+
+<!-- 3. Result -->
+<section id="result" class="page" hidden>
+  <div class="hero">
+    <div id="resNumber" class="resultNumber"></div>
+    <h1 id="resTitle"></h1>
+    <p id="resBravo" class="bravo"></p>
+  </div>
+  <div id="resRefCard" class="card">
+    <p class="label" data-t="refTitle"></p>
+    <div id="resDots" class="dots" aria-hidden="true"></div>
+    <p class="ref"><b id="resRefNum"></b> <span id="resRef"></span></p>
+  </div>
+  <div id="resExercise" class="card">
+    <p class="label" data-t="nextTitle"></p>
+    <p class="ex" id="resNext"></p>
+  </div>
+  <div id="resTimesCard" class="card" hidden>
+    <p class="label" data-t="timesTitle"></p>
+    <p class="pace" id="resPace"></p>
+    <table class="times"><thead><tr><th>#</th><th data-t="upCol"></th><th data-t="downCol"></th></tr></thead><tbody id="resTimes"></tbody></table>
+  </div>
+  <button id="replayBtn" class="second" data-t="replay" hidden></button>
+  <p id="resTip" class="tip" hidden></p>
+  <p id="resDebug" class="note" hidden></p>
+  <div class="grow"></div>
+  <button id="againBtn" class="big" data-t="again"></button>
+</section>
+
+<!-- 4. Replay of the test, with the skeleton (for the team, to check the counting) -->
+<section id="replay" class="page" hidden>
+  <div id="rvBox"><canvas id="rvSkel"></canvas></div>
+  <p class="state" id="rvState"></p>
+  <div class="ctrls">
+    <button id="rvBack">« 1 s</button>
+    <button id="rvPrev">‹ 1</button>
+    <button id="rvPlay">▶</button>
+    <button id="rvNext">1 ›</button>
+    <button id="rvFwd">1 s »</button>
+  </div>
+  <div class="ctrls"><button id="rvSpeed">1×</button><button id="rvSaveBtn" data-t="saveVideo"></button></div>
+  <div class="card"><ul class="events" id="rvEvents"></ul></div>
+  <button id="rvClose" class="big" data-t="back"></button>
+</section>
+
+<script type="module">
+import * as L from './logic.js?v=13'; // change the number with every logic.js change, so phones do not keep an old copy
+const VERSION = 'v13';
+const SWING_DEFAULT = L.CONFIG.chairStand.hipSwingRatio;
+
+// ------------------------------------------------------------ settings
+const MP_VERSION = '1.2.3';
+const params = new URLSearchParams(location.search);
+const local = (k) => {
+  const v = params.get(k);
+  return v && /^\.\/[\w\-./]+$/.test(v) && !v.includes('..') ? v : null;
+};
+const LIB_URL = local('lib') ?? `https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@${MP_VERSION}/vision_bundle.mjs`;
+const WASM_URL = local('wasm') ?? `https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@${MP_VERSION}/wasm`;
+const MODEL_URL = local('model') ?? 'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task';
+const FORCE_CPU = params.get('delegate') === 'CPU';
+const DEBUG = params.get('debug') === '1'; // adds the measured numbers under the result
+const SEATED_HOLD_MS = 1500; // seated and fully visible this long before the countdown starts
+
+// ------------------------------------------------------------ words
+const T = {
+  fr: {
+    title: 'Se lever de la chaise',
+    subtitle: 'Un petit test de 30 secondes pour vos jambes.',
+    step1a: 'Une chaise solide', step1b: 'sans accoudoirs, contre un mur. Quelqu’un reste à côté.',
+    step2a: 'Le téléphone debout,', step2b: 'à 2 ou 3 mètres, un peu sur le côté.',
+    step3a: 'Appuyez sur Commencer,', step3b: 'puis asseyez-vous. Le téléphone vous guide à voix haute.',
+    age: 'Âge', sex: 'Sexe', woman: 'Femme', man: 'Homme', cam: 'Caméra', front: 'Avant', back: 'Arrière',
+    tune: 'Réglage', tuneLabel: 'Hauteur à monter pour compter une levée (en longueurs de buste)', tuneHelp: 'Plus bas : compte les petites levées, mais peut compter un simple mouvement sur la chaise. Plus haut : ne compte que les levées franches.', tuneReset: 'Remettre 0,35', lastSwing: (v) => `Dernier test : les hanches ont bougé de ${v}.`,
+    start: 'Commencer',
+    privacy: 'Rien n’est filmé ni envoyé : l’image reste sur ce téléphone.',
+    loading: 'Préparation de la caméra…',
+    no_person: 'Je ne vous vois pas encore.',
+    feet_hidden: 'Je ne vois pas vos pieds. Éloignez un peu le téléphone.',
+    body_hidden: 'Quelque chose vous cache. Dégagez la vue.',
+    at_edge: 'Mettez-vous au milieu de l’image.',
+    too_far: 'Rapprochez un peu le téléphone.',
+    sitDown: 'Parfait, je vous vois. Asseyez-vous au milieu de la chaise, les bras croisés sur la poitrine.',
+    ready: 'Levez-vous complètement, puis rasseyez-vous, autant de fois que possible.',
+    go: 'Partez !',
+    keepGoing: 'Continuez, à votre rythme !',
+    tenLeft: 'Encore dix secondes',
+    stopNow: 'Stop ! Vous pouvez vous reposer.',
+    stop: 'Arrêter',
+    startNow: 'Démarrer',
+    resultTitle: (n) => `${n} fois debout en 30 secondes`,
+    bravo: 'Bravo, c’est fait !',
+    countLabel: 'fois debout',
+    timesTitle: 'Temps de chaque levée', upCol: 'Se lever', downCol: 'S’asseoir',
+    pace: (a, b) => `Pour se lever : ${a} s au début, ${b} s à la fin.`,
+    refTitle: 'Repère pour cet âge et ce sexe',
+    refNum: (ref) => `${ref} fois ou plus.`,
+    refOk: 'Ce résultat est dans le repère.',
+    refBelow: 'Ce résultat est en dessous du repère.',
+    nextTitle: 'Votre exercice, 3 fois par semaine',
+    levels: ['Se lever en s’aidant des deux mains, 5 fois de suite.', 'Se lever en s’aidant d’une main, 5 fois de suite.', 'Se lever sans les mains, 10 fois de suite.'],
+    armsTip: 'Astuce : gardez les bras croisés sur la poitrine pendant tout le test.',
+    notSeen: 'Je ne vous ai pas assez bien vu pour compter.',
+    notSeenSub: 'Vérifiez que tout votre corps est dans l’image, puis recommencez.',
+    again: 'Recommencer',
+    replay: 'Revoir la vidéo', saveVideo: 'Enregistrer', back: 'Retour',
+    ev: { count: (n) => `Compté : ${n}`, upStart: (n) => `Se lève ${n} : début`, upEnd: (n, d) => `Se lève ${n} : fin (${d} s)`, downStart: (n) => `S’assoit ${n} : début`, downEnd: (n, d) => `S’assoit ${n} : fin (${d} s)` },
+    st: { up: (n) => `↑ Se lève ${n}`, down: (n) => `↓ S’assoit ${n}`, still: 'Immobile', before: 'Avant le test', after: 'Fin du test' },
+    cameraError: 'La caméra ne s’ouvre pas. Autorisez la caméra dans le navigateur, puis réessayez.',
+  },
+  en: {
+    title: 'Sit to stand',
+    subtitle: 'A short 30-second test for your legs.',
+    step1a: 'A sturdy chair', step1b: 'without armrests, against a wall. Someone stays next to you.',
+    step2a: 'The phone upright,', step2b: '2 to 3 metres away, a little to the side.',
+    step3a: 'Tap Start,', step3b: 'then sit down. The phone guides you out loud.',
+    age: 'Age', sex: 'Sex', woman: 'Woman', man: 'Man', cam: 'Camera', front: 'Front', back: 'Back',
+    tune: 'Setting', tuneLabel: 'How far the hips must rise to count a stand (in torso lengths)', tuneHelp: 'Lower: counts small stands, but may count a shuffle on the chair. Higher: counts only clear stands.', tuneReset: 'Back to 0.35', lastSwing: (v) => `Last test: the hips moved by ${v}.`,
+    start: 'Start',
+    privacy: 'Nothing is recorded or sent: the image stays on this phone.',
+    loading: 'Getting the camera ready…',
+    no_person: 'I can’t see you yet.',
+    feet_hidden: 'I can’t see your feet. Move the phone a bit further away.',
+    body_hidden: 'Something is in the way. Clear the view.',
+    at_edge: 'Move to the middle of the picture.',
+    too_far: 'Move the phone a bit closer.',
+    sitDown: 'Great, I can see you. Sit in the middle of the chair, arms crossed on your chest.',
+    ready: 'Stand up fully, then sit back down, as many times as you can.',
+    go: 'Go!',
+    keepGoing: 'Keep going, at your own pace!',
+    tenLeft: 'Ten more seconds',
+    stopNow: 'Stop! You can rest now.',
+    stop: 'Stop',
+    startNow: 'Start now',
+    resultTitle: (n) => `${n} stands in 30 seconds`,
+    bravo: 'Well done!',
+    countLabel: 'stands',
+    timesTitle: 'Time for each stand', upCol: 'Stand up', downCol: 'Sit down',
+    pace: (a, b) => `To stand up: ${a} s at the start, ${b} s at the end.`,
+    refTitle: 'Reference for this age and sex',
+    refNum: (ref) => `${ref} times or more.`,
+    refOk: 'This result is within the reference.',
+    refBelow: 'This result is below the reference.',
+    nextTitle: 'Your exercise, 3 times a week',
+    levels: ['Stand up using both hands, 5 times in a row.', 'Stand up using one hand, 5 times in a row.', 'Stand up without your hands, 10 times in a row.'],
+    armsTip: 'Tip: keep your arms crossed on your chest for the whole test.',
+    notSeen: 'I couldn’t see you well enough to count.',
+    notSeenSub: 'Check that your whole body is in the picture, then try again.',
+    again: 'Try again',
+    replay: 'Watch the video', saveVideo: 'Save', back: 'Back',
+    ev: { count: (n) => `Counted: ${n}`, upStart: (n) => `Stand up ${n}: start`, upEnd: (n, d) => `Stand up ${n}: end (${d} s)`, downStart: (n) => `Sit down ${n}: start`, downEnd: (n, d) => `Sit down ${n}: end (${d} s)` },
+    st: { up: (n) => `↑ Standing up ${n}`, down: (n) => `↓ Sitting down ${n}`, still: 'Still', before: 'Before the test', after: 'End of the test' },
+    cameraError: 'The camera won’t open. Allow the camera in the browser, then try again.',
+  },
+};
+const VOICE = { fr: 'fr-CH', en: 'en-GB' };
+
+// ------------------------------------------------------------ state
+const $ = (id) => document.getElementById(id);
+const video = $('video');
+const canvas = $('overlay');
+const ctx = canvas.getContext('2d');
+const store = {
+  get(key, fallback) { try { const v = localStorage.getItem(key); return v === null ? fallback : JSON.parse(v); } catch { return fallback; } },
+  set(key, value) { try { localStorage.setItem(key, JSON.stringify(value)); return true; } catch { return false; } },
+};
+
+const app = {
+  lang: 'fr', mp: null, landmarker: null, delegate: null, stream: null, running: false,
+  phase: 'idle', // idle | loading | waiting | countdown | running | done
+  smoother: new L.FeatureSmoother(), gate: new L.FramingGate(),
+  feat: null, framingOk: false, framingReason: 'no_person',
+  seatedSince: null, lostSince: null, runner: null, lastCount: 0, tenSaid: false,
+  result: null,
+  lastTs: -1, lastVideoTime: -1, timers: [], wakeLock: null, spoken: { key: null, at: 0 },
+  perf: { frames: 0, poseFrames: 0, fps: 0, lastTs: null },
+};
+window.__app = app; // for debugging and automated tests
+
+const t = (key) => T[app.lang][key];
+
+// ------------------------------------------------------------ language
+function setLang(lang) {
+  app.lang = T[lang] ? lang : 'fr';
+  store.set('sit-to-stand-lang', app.lang);
+  document.documentElement.lang = app.lang;
+  document.title = t('title');
+  document.querySelectorAll('[data-t]').forEach((el) => { el.textContent = t(el.dataset.t); });
+  showSwing();
+  document.querySelectorAll('.lang').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.lang === app.lang)));
+}
+
+function initialLang() {
+  const saved = store.get('sit-to-stand-lang', null);
+  if (saved && T[saved]) return saved;
+  const nav = (navigator.language || 'fr').slice(0, 2).toLowerCase();
+  return T[nav] ? nav : 'fr';
+}
+
+// ------------------------------------------------------------ setting: how far the hips must rise
+function setSwing(v) {
+  const n = Math.min(0.6, Math.max(0.15, Number(v) || SWING_DEFAULT));
+  L.CONFIG.chairStand.hipSwingRatio = n;
+  store.set('sit-to-stand-swing', n);
+  showSwing();
+}
+function showSwing() {
+  const n = L.CONFIG.chairStand.hipSwingRatio;
+  $('swing').value = n;
+  $('swingVal').textContent = n.toFixed(2);
+  const last = app.result?.hipSwing;
+  $('lastSwing').hidden = !last;
+  if (last) $('lastSwing').textContent = t('lastSwing')(last);
+}
+
+// ------------------------------------------------------------ voice
+// Phones ship several voices per language; the default one is often the most robotic.
+// Pick the most natural one available: neural / enhanced voices first, then a regional match.
+const voiceCache = {};
+function pickVoice(lang) {
+  if (voiceCache[lang]) return voiceCache[lang];
+  let voices = [];
+  try { voices = speechSynthesis.getVoices(); } catch {}
+  const base = VOICE[lang].slice(0, 2).toLowerCase();
+  const score = (v) => {
+    const l = (v.lang || '').replace('_', '-').toLowerCase();
+    if (!l.startsWith(base)) return -1;
+    const n = v.name.toLowerCase();
+    let s = 0;
+    if (/natural|neural|premium|enhanced|améliorée|siri/.test(n)) s += 50;
+    if (/google|online/.test(n)) s += 30;
+    if (/compact|espeak|eloquence/.test(n)) s -= 40;
+    if (/^(eddy|flo|grandma|grandpa|reed|rocko|sandy|shelley|albert|bahh|bells|boing|bubbles|cellos|jester|organ|superstar|trinoids|whisper|wobble|zarvox|bad news|good news|junior|ralph|fred|kathy)\b/.test(n)) s -= 60; // novelty voices
+    if (l === VOICE[lang].toLowerCase()) s += 10;
+    else if (l === (base === 'fr' ? 'fr-fr' : 'en-gb')) s += 8;
+    if (v.localService) s += 2;
+    return s;
+  };
+  const best = voices.map((v) => [score(v), v]).filter(([s]) => s >= 0).sort((a, b) => b[0] - a[0])[0];
+  if (best) voiceCache[lang] = best[1];
+  return best ? best[1] : null;
+}
+try { speechSynthesis.addEventListener('voiceschanged', () => { for (const k of Object.keys(voiceCache)) delete voiceCache[k]; }); } catch {}
+function speak(text, onEnd) {
+  let finished = false;
+  const done = () => { if (!finished) { finished = true; onEnd?.(); } };
+  try {
+    if (!text || !('speechSynthesis' in window)) { if (onEnd) setTimeout(done, 1200); return; }
+    const u = new SpeechSynthesisUtterance(text);
+    const voice = pickVoice(app.lang);
+    if (voice) u.voice = voice;
+    u.lang = voice?.lang || VOICE[app.lang];
+    u.rate = 0.95;
+    u.onend = done;
+    u.onerror = done;
+    if (speechSynthesis.speaking || speechSynthesis.pending) speechSynthesis.cancel();
+    speechSynthesis.speak(u);
+    if (onEnd) setTimeout(done, 800 + text.length * 85); // in case onend never fires
+  } catch {
+    if (onEnd) setTimeout(done, 1200);
+  }
+}
+
+// Say a guidance message once, and repeat it at most every 7 s while it stays the same.
+function guide(key, text = t(key), cls = '') {
+  $('msg').textContent = text;
+  $('msg').className = cls;
+  const now = performance.now();
+  if (app.spoken.key !== key || now - app.spoken.at > 7000) {
+    app.spoken = { key, at: now };
+    speak(text);
+  }
+}
+
+const later = (fn, ms) => { app.timers.push(setTimeout(fn, ms)); };
+const clearTimers = () => { app.timers.forEach(clearTimeout); app.timers = []; };
+
+// ------------------------------------------------------------ recording (kept on the phone only)
+// For each analysed frame we keep a small photo and the skeleton points. The replay shows these
+// itself, frame by frame, so it does not depend on how a browser plays recorded video.
+// The camera is also recorded as a plain video file, only for the Save button.
+const BODY_LINKS = [[11,12],[11,13],[13,15],[15,17],[15,19],[15,21],[17,19],[12,14],[14,16],[16,18],[16,20],[16,22],[18,20],[11,23],[12,24],[23,24],[23,25],[24,26],[25,27],[26,28],[27,29],[28,30],[29,31],[30,32],[27,31],[28,32]];
+const rec = { on: false, recorder: null, chunks: [], url: null, mime: '', t0: 0, offsetMs: 0, frames: [], mirror: false, w: 0, h: 0, shot: document.createElement('canvas') };
+rec.shotCtx = rec.shot.getContext('2d');
+
+function recMime() {
+  if (!window.MediaRecorder) return null;
+  return ['video/mp4;codecs=avc1', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm'].find((m) => MediaRecorder.isTypeSupported?.(m)) ?? null;
+}
+
+function recStart() {
+  recDrop();
+  if (!video.videoWidth) return;
+  const s = Math.min(1, 480 / video.videoWidth);
+  rec.shot.width = Math.round(video.videoWidth * s);
+  rec.shot.height = Math.round(video.videoHeight * s);
+  Object.assign(rec, { on: true, frames: [], chunks: [], mirror: video.classList.contains('mirror'), w: video.videoWidth, h: video.videoHeight, t0: performance.now() });
+  const mime = recMime();
+  if (!mime || !app.stream) return;
+  try {
+    rec.recorder = new MediaRecorder(app.stream, { mimeType: mime, videoBitsPerSecond: 2500000 });
+    rec.mime = mime;
+    rec.recorder.ondataavailable = (e) => { if (e.data.size) rec.chunks.push(e.data); };
+    rec.recorder.start();
+  } catch (e) { console.warn('no video file', e); rec.recorder = null; }
+}
+
+// Keep one analysed frame: photo, skeleton, and the test time, the count and h at that moment.
+function recLog(ts, lm) {
+  const run = app.runner;
+  const p = [];
+  if (lm) for (let i = 11; i < 33; i++) p.push(+lm[i].x.toFixed(4), +lm[i].y.toFixed(4), +(lm[i].visibility ?? 1).toFixed(2));
+  const f = {
+    t: ts - rec.t0, p, img: null,
+    el: run ? (ts - run.t0) / 1000 : null, n: run ? run.count : null, h: run && Number.isFinite(run.prevH) ? run.prevH : null,
+  };
+  rec.frames.push(f);
+  try {
+    rec.shotCtx.drawImage(video, 0, 0, rec.shot.width, rec.shot.height);
+    rec.shot.toBlob((b) => { f.img = b; }, 'image/jpeg', 0.6);
+  } catch {}
+}
+
+function recStop() {
+  rec.on = false;
+  return new Promise((resolve) => {
+    const r = rec.recorder;
+    rec.recorder = null;
+    if (!r || r.state === 'inactive') return resolve();
+    const done = () => { if (rec.chunks.length && !rec.url) rec.url = URL.createObjectURL(new Blob(rec.chunks, { type: rec.mime.split(';')[0] })); resolve(); };
+    r.onstop = done;
+    setTimeout(done, 2500); // never block the result
+    r.stop();
+  });
+}
+
+function recDrop() {
+  rec.on = false;
+  const r = rec.recorder;
+  rec.recorder = null;
+  if (r && r.state !== 'inactive') { r.onstop = null; try { r.stop(); } catch {} }
+  if (rec.url) URL.revokeObjectURL(rec.url);
+  rec.url = null;
+  rec.chunks = [];
+  rec.frames = [];
+}
+
+// ------------------------------------------------------------ replay
+const rvCanvas = $('rvSkel');
+const rvCtx = rvCanvas.getContext('2d');
+const player = { pos: 0, playing: false, rate: 1, last: 0, bmp: null, shown: -1, loading: -1 }; // pos: ms from the recording start
+let rvEvents = [];
+const secs = (v) => (app.lang === 'fr' ? v.toFixed(2).replace('.', ',') : v.toFixed(2));
+
+function openReplay() {
+  if (!rec.frames.length) return;
+  Object.assign(player, { pos: 0, playing: false, rate: 1, bmp: null, shown: -1, loading: -1 });
+  $('rvSpeed').textContent = '1×';
+  $('rvSaveBtn').hidden = !rec.url;
+  const w = rec.w || 16, hh = rec.h || 9;
+  rvCanvas.width = w; rvCanvas.height = hh;
+  $('rvBox').style.aspectRatio = `${w} / ${hh}`;
+  $('rvBox').style.width = `min(100%, calc(52vh * ${w / hh}))`;
+  rvEvents = L.replayEvents(app.result).map((e) => ({ ...e, v: e.t * 1000 + rec.offsetMs }));
+  $('rvEvents').innerHTML = rvEvents.map((e, i) =>
+    `<li data-i="${i}"><time>${secs(e.t)} s</time><span>${t('ev')[e.kind](e.n, e.dur == null ? '' : secs(e.dur))}</span></li>`).join('');
+  show('replay');
+  player.last = performance.now();
+  rvTick(player.last);
+}
+
+// Index of the analysed frame closest to ms (frames are in time order).
+function frameIndexAt(ms) {
+  const f = rec.frames;
+  let lo = 0, hi = f.length - 1;
+  while (lo < hi) { const mid = (lo + hi) >> 1; if (f[mid].t < ms) lo = mid + 1; else hi = mid; }
+  if (lo > 0 && ms - f[lo - 1].t < f[lo].t - ms) lo--;
+  return lo;
+}
+
+function drawReplay(f) {
+  const c = rvCtx, W = rvCanvas.width, H = rvCanvas.height;
+  c.fillStyle = '#000';
+  c.fillRect(0, 0, W, H);
+  if (player.bmp) {
+    c.save();
+    if (rec.mirror) { c.translate(W, 0); c.scale(-1, 1); }
+    c.drawImage(player.bmp, 0, 0, W, H);
+    c.restore();
+  }
+  const X = (x) => (rec.mirror ? 1 - x : x) * W;
+  if (f.p.length) {
+    // Colour = what the person is doing (same as the label under the picture): green standing up, orange sitting down.
+    const kind = f.el === null ? 'before' : L.stateAt(app.result, f.el).kind;
+    c.lineWidth = Math.max(4, W / 180);
+    c.lineCap = 'round';
+    c.strokeStyle = kind === 'up' ? 'rgba(52,199,89,.95)' : kind === 'down' ? 'rgba(255,149,0,.95)' : 'rgba(255,255,255,.75)';
+    for (const [a, b] of BODY_LINKS) {
+      const i = (a - 11) * 3, j = (b - 11) * 3;
+      if (f.p[i + 2] < 0.4 || f.p[j + 2] < 0.4) continue;
+      c.beginPath();
+      c.moveTo(X(f.p[i]), f.p[i + 1] * H);
+      c.lineTo(X(f.p[j]), f.p[j + 1] * H);
+      c.stroke();
+    }
+  }
+  const text = f.el === null ? t('st').before : `${f.el.toFixed(2)} s · ${f.n} · h ${f.h === null ? '–' : f.h.toFixed(2)}`;
+  const fs = Math.round(H / 18);
+  c.font = `800 ${fs}px system-ui, sans-serif`;
+  c.fillStyle = 'rgba(0,0,0,.6)';
+  c.fillRect(0, 0, c.measureText(text).width + fs, fs * 1.6);
+  c.fillStyle = '#fff';
+  c.fillText(text, fs / 2, fs * 1.15);
+}
+
+function rvTick(now) {
+  if ($('replay').hidden || !rec.frames.length) return;
+  const end = rec.frames[rec.frames.length - 1].t;
+  if (player.playing) {
+    player.pos += (now - player.last) * player.rate;
+    if (player.pos >= end) { player.pos = end; player.playing = false; }
+  }
+  player.last = now;
+  const i = frameIndexAt(player.pos);
+  if (i !== player.shown && i !== player.loading) {
+    player.loading = i;
+    const img = rec.frames[i].img;
+    const set = (b) => { if (player.loading !== i) return b?.close?.(); player.bmp?.close?.(); player.bmp = b; player.shown = i; };
+    if (img && window.createImageBitmap) createImageBitmap(img).then(set, () => set(null)); else set(null);
+  }
+  if (player.shown >= 0) drawReplay(rec.frames[player.shown]);
+  const el = (player.pos - rec.offsetMs) / 1000;
+  const s = L.stateAt(app.result, el);
+  const label = typeof t('st')[s.kind] === 'function' ? t('st')[s.kind](s.n) : t('st')[s.kind];
+  $('rvState').textContent = `${secs(el)} s · ${label}`;
+  $('rvState').className = `state ${s.kind}`;
+  let cur = -1;
+  rvEvents.forEach((e, k) => { if (e.v <= player.pos + 1) cur = k; });
+  document.querySelectorAll('#rvEvents li').forEach((li, k) => li.classList.toggle('now', k === cur));
+  $('rvPlay').textContent = player.playing ? '❚❚' : '▶';
+  requestAnimationFrame(rvTick);
+}
+
+function rvGo(ms) {
+  player.playing = false;
+  player.pos = Math.min(rec.frames[rec.frames.length - 1].t, Math.max(0, ms));
+}
+
+function rvStep(d) { // one analysed frame back or forward
+  const i = Math.min(rec.frames.length - 1, Math.max(0, frameIndexAt(player.pos) + d));
+  rvGo(rec.frames[i].t);
+}
+
+function rvSave() {
+  const ext = rec.mime.includes('mp4') ? 'mp4' : 'webm';
+  const d = new Date(), p = (n) => String(n).padStart(2, '0');
+  const a = document.createElement('a');
+  a.href = rec.url;
+  a.download = `independ-test-${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}.${ext}`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+}
+
+// ------------------------------------------------------------ screens
+function show(id) {
+  for (const s of ['start', 'camera', 'result', 'replay']) $(s).hidden = s !== id;
+  if (id !== 'replay') player.playing = false;
+  window.scrollTo(0, 0);
+}
+
+// ------------------------------------------------------------ model and camera
+async function loadModel() {
+  if (app.landmarker) return;
+  if (!app.mp) app.mp = await import(LIB_URL);
+  const { FilesetResolver, PoseLandmarker } = app.mp;
+  const fileset = await FilesetResolver.forVisionTasks(WASM_URL);
+  const options = (delegate) => ({
+    baseOptions: { modelAssetPath: MODEL_URL, delegate },
+    runningMode: 'VIDEO', numPoses: 1,
+    minPoseDetectionConfidence: 0.5, minPosePresenceConfidence: 0.5, minTrackingConfidence: 0.5,
+  });
+  let delegate = FORCE_CPU ? 'CPU' : 'GPU';
+  try {
+    app.landmarker = await PoseLandmarker.createFromOptions(fileset, options(delegate));
+  } catch (err) {
+    if (delegate !== 'GPU') throw err;
+    delegate = 'CPU';
+    app.landmarker = await PoseLandmarker.createFromOptions(fileset, options(delegate));
+  }
+  app.delegate = delegate;
+}
+
+async function start() {
+  speak(t('loading')); // first words inside the tap: unlocks speech on iPhone
+  recDrop();
+  $('startError').hidden = true;
+  Object.assign(app, { phase: 'loading', result: null, seatedSince: null, lostSince: null, runner: null, lastCount: 0, tenSaid: false, spoken: { key: null, at: 0 } });
+  $('goBtn').hidden = true;
+  $('countLabel').hidden = true;
+  $('count').textContent = '';
+  $('timeLeft').textContent = '';
+  $('barFill').style.width = '0';
+  $('msg').className = '';
+  $('msg').textContent = t('loading');
+  show('camera');
+  try {
+    if (!navigator.mediaDevices?.getUserMedia) throw new Error('This page needs https:// for the camera.');
+    await loadModel();
+    const facing = $('cam').value;
+    app.stream = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: facing }, width: { ideal: 1280 }, height: { ideal: 720 } } });
+    video.srcObject = app.stream;
+    await video.play();
+    video.classList.toggle('mirror', facing === 'user');
+    canvas.classList.toggle('mirror', facing === 'user');
+    try { app.wakeLock = await navigator.wakeLock?.request('screen'); } catch {}
+    app.smoother.reset();
+    app.gate.reset();
+    app.lastVideoTime = -1;
+    app.perf = { frames: 0, poseFrames: 0, fps: 0, lastTs: null };
+    app.running = true;
+    app.phase = 'waiting';
+    $('goBtn').hidden = false; // manual start, in case the app does not see the person sit down
+    scheduleNext();
+  } catch (e) {
+    console.error(e);
+    stopCamera();
+    show('start');
+    $('startError').textContent = `${t('cameraError')} (${e.name || 'Error'})`;
+    $('startError').hidden = false;
+  }
+}
+
+function stopCamera() {
+  app.running = false;
+  clearTimers();
+  if (app.stream) app.stream.getTracks().forEach((tr) => tr.stop());
+  app.stream = null;
+  video.srcObject = null;
+  try { app.wakeLock?.release(); } catch {}
+  app.wakeLock = null;
+}
+
+function cancel() {
+  try { speechSynthesis.cancel(); } catch {}
+  recDrop();
+  stopCamera();
+  app.phase = 'idle';
+  show('start');
+}
+
+const hasRVFC = 'requestVideoFrameCallback' in HTMLVideoElement.prototype;
+function scheduleNext() {
+  if (!app.running) return;
+  if (hasRVFC) video.requestVideoFrameCallback((now, meta) => onFrame(meta));
+  else requestAnimationFrame(() => onFrame(null));
+}
+
+function onFrame(meta) {
+  if (!app.running) return;
+  try { processFrame(meta); } catch (e) { console.error(e); }
+  scheduleNext();
+}
+
+// ------------------------------------------------------------ every frame
+function processFrame(meta) {
+  if (!app.landmarker || video.readyState < 2 || !video.videoWidth) return;
+  if (!meta && video.currentTime === app.lastVideoTime) return;
+  app.lastVideoTime = video.currentTime;
+  if (canvas.width !== video.videoWidth || canvas.height !== video.videoHeight) {
+    canvas.width = video.videoWidth;
+    canvas.height = video.videoHeight;
+  }
+  let ts = performance.now();
+  if (ts <= app.lastTs) ts = app.lastTs + 1;
+  app.lastTs = ts;
+
+  const res = app.landmarker.detectForVideo(video, ts);
+  const lm = res?.landmarks?.[0] ?? null;
+  const wlm = res?.worldLandmarks?.[0] ?? null;
+  const raw = lm ? L.extractFeatures(lm, wlm, video.videoWidth / video.videoHeight) : { ok: false, visibility: 0 };
+  const feat = app.smoother.smooth(raw, ts);
+  const framing = L.framingCheck(lm);
+  app.framingOk = app.gate.update(framing.ok, ts);
+  app.framingReason = framing.reason;
+  app.feat = feat;
+
+  const p = app.perf;
+  p.frames++;
+  if (lm) p.poseFrames++;
+  if (p.lastTs !== null) p.fps = p.fps ? p.fps * 0.9 + (1000 / Math.max(1, ts - p.lastTs)) * 0.1 : 1000 / Math.max(1, ts - p.lastTs);
+  p.lastTs = ts;
+
+  draw(lm);
+  if (rec.on) recLog(ts, lm);
+  step(feat, framing, ts);
+}
+
+function draw(lm) {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  if (!lm || !app.mp) return;
+  const W = canvas.width, H = canvas.height;
+  ctx.lineWidth = Math.max(3, W / 260);
+  ctx.lineCap = 'round';
+  ctx.strokeStyle = app.framingOk ? 'rgba(52,199,89,.85)' : 'rgba(255,255,255,.6)';
+  for (const { start, end } of app.mp.PoseLandmarker.POSE_CONNECTIONS) {
+    const a = lm[start], b = lm[end];
+    if (start < 11 || end < 11) continue; // skip the face
+    if ((a.visibility ?? 1) < 0.4 || (b.visibility ?? 1) < 0.4) continue;
+    ctx.beginPath();
+    ctx.moveTo(a.x * W, a.y * H);
+    ctx.lineTo(b.x * W, b.y * H);
+    ctx.stroke();
+  }
+}
+
+// ------------------------------------------------------------ the flow
+function step(feat, framing, now) {
+  const c = L.CONFIG.chairStand;
+
+  if (app.phase === 'waiting') {
+    if (!framing.ok) {
+      app.seatedSince = null;
+      guide(framing.reason);
+      return;
+    }
+    const seated = feat?.ok && feat.kneeAngle <= c.sitBelowDeg;
+    if (!seated || !app.framingOk) {
+      app.seatedSince = null;
+      guide('sitDown', t('sitDown'), 'ok');
+      return;
+    }
+    if (app.seatedSince === null) app.seatedSince = now;
+    if (now - app.seatedSince >= SEATED_HOLD_MS) startCountdown();
+    return;
+  }
+
+  if (app.phase === 'countdown') {
+    // Person left the picture for more than 1.5 s: wait again.
+    if (!feat?.ok) {
+      if (app.lostSince === null) app.lostSince = now;
+      if (now - app.lostSince > 1500) {
+        clearTimers();
+        $('count').textContent = '';
+        app.phase = 'waiting';
+        app.seatedSince = null;
+      }
+    } else {
+      app.lostSince = null;
+    }
+    return;
+  }
+
+  if (app.phase === 'running') {
+    const r = app.runner.update(feat, now);
+    const elapsed = (now - app.runner.t0) / 1000;
+    const left = Math.max(0, 30 - elapsed);
+    if (app.runner.count !== app.lastCount) {
+      app.lastCount = app.runner.count;
+      speak(String(app.runner.count));
+    }
+    if (!app.tenSaid && left <= 10) {
+      app.tenSaid = true;
+      later(() => speak(t('tenLeft')), 700);
+    }
+    $('count').textContent = String(app.runner.count);
+    $('timeLeft').textContent = `${Math.ceil(left)} s`;
+    $('barFill').style.width = `${Math.min(100, (elapsed / 30) * 100)}%`;
+    if (r) finish(r);
+  }
+}
+
+function startCountdown() {
+  app.phase = 'countdown';
+  recStart(); // records from the countdown, so the replay shows the person seated before the start
+  $('goBtn').hidden = true;
+  app.lostSince = null;
+  $('msg').className = 'ok';
+  $('msg').textContent = t('ready');
+  speak(t('ready'), () => {
+    let n = 3;
+    const tick = () => {
+      if (app.phase !== 'countdown') return;
+      if (n > 0) {
+        $('count').textContent = String(n);
+        speak(String(n));
+        n--;
+        later(tick, 1000);
+      } else {
+        $('count').textContent = '0';
+        $('msg').textContent = t('go');
+        speak(t('go'));
+        beginTest();
+      }
+    };
+    later(tick, 400);
+  });
+}
+
+function beginTest() {
+  app.runner = new L.ChairStandTest();
+  app.runner.start(performance.now());
+  rec.offsetMs = app.runner.t0 - rec.t0; // test time 0 in the video
+  app.lastCount = 0;
+  app.tenSaid = false;
+  app.phase = 'running';
+  $('countLabel').hidden = false;
+  later(() => { if (app.phase === 'running') $('msg').textContent = t('keepGoing'); }, 2000);
+}
+
+function finish(result) {
+  app.phase = 'done';
+  app.result = result;
+  $('timeLeft').textContent = '0 s';
+  $('barFill').style.width = '100%';
+  $('msg').textContent = t('stopNow');
+  speak(t('stopNow'));
+  later(async () => {
+    await recStop();
+    stopCamera();
+    showResult();
+  }, 1800);
+}
+
+function showResult() {
+  const r = app.result;
+  const ok = r.reliable;
+  $('resNumber').textContent = ok ? String(r.stands) : '?';
+  $('resTitle').textContent = ok ? t('resultTitle')(r.stands) : t('notSeen');
+  $('resBravo').textContent = ok ? t('bravo') : t('notSeenSub');
+  $('resExercise').hidden = !ok;
+  $('resTip').hidden = !(ok && r.armsUsedSuspected);
+  $('resTip').textContent = t('armsTip');
+  if (ok) {
+    const level = levelFor(r);
+    $('resNext').textContent = t('levels')[level - 1];
+  }
+  const ref = L.chairStandReference($('age').value, $('sex').value);
+  $('resRefCard').hidden = !(ok && ref !== null);
+  if (ok && ref !== null) {
+    const score = L.chairStandScore(r);
+    $('resRefNum').textContent = t('refNum')(ref);
+    $('resRef').textContent = t(score < ref ? 'refBelow' : 'refOk');
+    $('resDots').innerHTML = Array.from({ length: ref }, (_, i) => `<i${i < score ? ' class="on"' : ''}></i>`).join('');
+  }
+  // Timings per stand: shown to the team for now, to check them against real tests.
+  const reps = (r.reps || []);
+  $('resTimesCard').hidden = !(ok && reps.length);
+  const num = (v) => v === null || v === undefined ? '–' : (app.lang === 'fr' ? String(v.toFixed(2)).replace('.', ',') : v.toFixed(2));
+  $('resTimes').innerHTML = reps.map((x, i) => `<tr><td>${i + 1}</td><td>${num(x.upS)} s</td><td>${x.downS === null ? '–' : num(x.downS) + ' s'}</td></tr>`).join('');
+  $('resPace').hidden = !r.pace;
+  if (r.pace) $('resPace').textContent = t('pace')(num(r.pace.firstUpS), num(r.pace.lastUpS));
+  $('replayBtn').hidden = !rec.frames.length;
+  $('resDebug').hidden = !DEBUG;
+  showSwing();
+  $('resDebug').textContent = `${VERSION} · voice ${pickVoice(app.lang)?.name ?? 'default'} · threshold ${L.CONFIG.chairStand.hipSwingRatio} · hip swing ${r.hipSwing ?? '–'} · tracking ${Math.round((r.quality ?? 0) * 100)}% · ${app.perf.frames} frames · ${app.delegate}`;
+  show('result');
+  speak(ok ? `${t('resultTitle')(r.stands)}. ${t('bravo')}` : t('notSeen'));
+}
+
+function levelFor(r) {
+  return L.targetLevels({ chair: r, ageBand: $('age').value, sex: $('sex').value }).sit_to_stand ?? 1;
+}
+
+// ------------------------------------------------------------ wiring
+for (const band of L.AGE_BANDS) $('age').add(new Option(band, band, band === '75-79', band === '75-79'));
+document.querySelectorAll('.lang').forEach((b) => b.addEventListener('click', () => setLang(b.dataset.lang)));
+$('startBtn').addEventListener('click', start);
+$('stopBtn').addEventListener('click', cancel);
+$('againBtn').addEventListener('click', start);
+L.CONFIG.chairStand.hipSwingRatio = Math.min(0.6, Math.max(0.15, Number(store.get('sit-to-stand-swing', SWING_DEFAULT)) || SWING_DEFAULT));
+$('swing').addEventListener('input', (e) => setSwing(e.target.value));
+$('swingReset').addEventListener('click', () => setSwing(SWING_DEFAULT));
+setLang(initialLang());
+$('version').textContent = VERSION;
+
+$('goBtn').addEventListener('click', () => { if (app.phase === 'waiting') startCountdown(); });
+$('replayBtn').addEventListener('click', openReplay);
+$('rvClose').addEventListener('click', () => show('result'));
+$('rvPlay').addEventListener('click', () => {
+  if (!player.playing && player.pos >= rec.frames[rec.frames.length - 1].t) player.pos = 0; // at the end: start again
+  player.playing = !player.playing;
+});
+$('rvBack').addEventListener('click', () => rvGo(player.pos - 1000));
+$('rvFwd').addEventListener('click', () => rvGo(player.pos + 1000));
+$('rvPrev').addEventListener('click', () => rvStep(-1));
+$('rvNext').addEventListener('click', () => rvStep(1));
+$('rvSpeed').addEventListener('click', () => {
+  const speeds = [1, 0.5, 0.25];
+  player.rate = speeds[(speeds.indexOf(player.rate) + 1) % speeds.length];
+  $('rvSpeed').textContent = `${String(player.rate).replace('.', app.lang === 'fr' ? ',' : '.')}×`;
+});
+$('rvSaveBtn').addEventListener('click', rvSave);
+$('rvEvents').addEventListener('click', (e) => {
+  const li = e.target.closest('li');
+  if (li) rvGo(rvEvents[li.dataset.i].v + 10);
+});
+app.recTest = { rec, recStart, recStop, recLog, player, rvGo }; // test hook
+app.showResultFor = (r, recording) => { if (recording) Object.assign(rec, recording); app.result = r; showResult(); }; // test hook (tools/e2e_simple.py)
+</script>
+</body>
+</html>

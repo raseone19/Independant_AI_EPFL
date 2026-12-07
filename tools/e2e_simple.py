@@ -33,7 +33,7 @@ def main():
         browser = p.chromium.launch(executable_path=a.chrome, headless=True, args=["--use-fake-device-for-media-stream", "--use-fake-ui-for-media-stream"])
         page = browser.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=2).new_page()
         page.on("pageerror", lambda e: report["page_errors"].append(str(e)))
-        page.goto(f"http://127.0.0.1:{a.port}/index.html")
+        page.goto(f"http://127.0.0.1:{a.port}/test.html")
         for lang in ("en", "fr"):
             page.click(f"[data-lang={lang}]")
             report["steps"][f"title_{lang}"] = page.inner_text("h1")
