@@ -96,9 +96,9 @@ def main():
         # 2. Result for that patient: +2 vs last time, saved, history with today
         page.evaluate("(r) => window.__app.showResultFor(r)", result(11))
         page.wait_for_function("() => window.__app.saved")
-        check("conclusion_within", "above" in txt("#resTitle").lower() or "dessus" in txt("#resTitle").lower(), txt("#resTitle"))
+        check("conclusion_within", "good for your age" in txt("#resTitle").lower() or "bien pour" in txt("#resTitle").lower(), txt("#resTitle"))
         check("cheer_up", "2" in txt("#resCheer"), txt("#resCheer"))
-        check("history_card", page.is_visible("#resHistory") and page.locator("#resChart circle").count() == 4 and "4 tests" in txt("#resTrend") and "6 → 11" in txt("#resTrend"), txt("#resTrend"))
+        check("history_card", page.is_visible("#resHistory") and page.locator("#resChart circle").count() == 4 and "4 tests" in txt("#resTrend") and "from 6 to 11" in txt("#resTrend"), txt("#resTrend"))
         check("team_details_closed", not page.is_visible("#resTimesCard"))
         check("save_params", rep["saved"] and rep["saved"][-1]["p_code"] == "C-001" and rep["saved"][-1]["p_stands"] == 11, rep["saved"])
         shot("3_result_with_history")
@@ -128,7 +128,7 @@ def main():
         check("hint_new_code", "C-004" in txt("#codeMsg"), txt("#codeMsg"))
         shot("7_start_new_code", full=False)
         page.evaluate("(r) => window.__app.showResultFor(r)", result(9))
-        check("cheer_first", "C-004" in txt("#resCheer"), txt("#resCheer"))
+        check("cheer_first", "first result" in txt("#resCheer"), txt("#resCheer"))
 
         # 5. Invalid code (a name) is refused
         page.evaluate("() => window.__app.hooks.newPerson()")
@@ -143,11 +143,11 @@ def main():
         shot("2c_start_many")
         page.evaluate("(r) => window.__app.showResultFor(r)", result(12))
         page.wait_for_function("() => window.__app.saved")
-        check("many_result", page.locator("#resChart circle").count() == 10 and "15 tests" in txt("#resTrend") and "5 → 12" in txt("#resTrend"), txt("#resTrend"))
+        check("many_result", page.locator("#resChart circle").count() == 10 and "15 tests" in txt("#resTrend") and "from 5 to 12" in txt("#resTrend"), txt("#resTrend"))
         shot("3b_result_many")
         # try again in the same visit: the saved 12 becomes "last time"
         page.evaluate("(r) => window.__app.showResultFor(r)", result(9))
-        check("again_compares_with_saved", "lower" in txt("#resCheer").lower() or "moins" in txt("#resCheer"), txt("#resCheer"))
+        check("again_compares_with_saved", "less than last time" in txt("#resCheer").lower() or "moins" in txt("#resCheer"), txt("#resCheer"))
         check("again_counts_saved", "16 tests" in txt("#resTrend"), txt("#resTrend"))
 
         # 6. Offline: the test still works, the last screen says nothing was saved
@@ -166,7 +166,7 @@ def main():
         page.evaluate("() => window.__app.hooks.newPerson()")
         page.click("[data-lang=fr]")
         page.evaluate("(r) => window.__app.showResultFor(r)", result(12))
-        check("fr_result", "moyenne" in txt("#resTitle"), txt("#resTitle"))
+        check("fr_result", "votre âge" in txt("#resTitle"), txt("#resTitle"))
         browser.close()
     httpd.shutdown()
     rep["ok"] = not rep["page_errors"] and all(v == "ok" for v in rep["checks"].values())
