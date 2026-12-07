@@ -42,6 +42,7 @@ def main():
     ap.add_argument("--port", type=int, default=8771)
     ap.add_argument("--out", default="e2e_flow")
     ap.add_argument("--lang", default="en")
+    ap.add_argument("--fonts", default=None, help="folder with nunito-latin-<weight>-normal.woff2, served instead of Google Fonts (offline machines)")
     a = ap.parse_args()
     out = Path(a.out); out.mkdir(parents=True, exist_ok=True)
     httpd = http.server.ThreadingHTTPServer(("127.0.0.1", a.port), functools.partial(Handler, directory=a.app))
@@ -70,6 +71,11 @@ def main():
         page = ctx.new_page()
         page.on("pageerror", lambda e: rep["page_errors"].append(str(e)))
         page.route("**/rest/v1/rpc/*", db)
+        if a.fonts:  # same look as on a phone when Google Fonts can't be reached from here
+            css = "".join(f"@font-face{{font-family:Nunito;font-weight:{w};src:url(https://fonts.gstatic.com/local/{w}.woff2)}}" for w in (500, 700, 800, 900))
+            page.route("https://fonts.googleapis.com/**", lambda r: r.fulfill(status=200, content_type="text/css", body=css))
+            page.route("https://fonts.gstatic.com/local/*", lambda r: r.fulfill(status=200, content_type="font/woff2",
+                       body=(Path(a.fonts) / f"nunito-latin-{r.request.url.rsplit('/', 1)[-1].split('.')[0]}-normal.woff2").read_bytes()))
         shot = lambda n, full=True: page.screenshot(path=str(out / f"{n}.png"), full_page=full)
         txt = lambda sel: page.inner_text(sel)
 
@@ -134,7 +140,7 @@ def main():
         page.fill("#code", "C-005"); page.click("#codeBtn")
         page.wait_for_selector("#recap:not([hidden])")
         check("many_recap", page.locator("#recapChart circle").count() == 10 and "14 tests" in txt("#recapTrend"), txt("#recapTrend"))
-        shot("2c_start_many", full=False)
+        shot("2c_start_many")
         page.evaluate("(r) => window.__app.showResultFor(r)", result(12))
         page.wait_for_function("() => window.__app.saved")
         check("many_result", page.locator("#resChart circle").count() == 10 and "15 tests" in txt("#resTrend") and "5 → 12" in txt("#resTrend"), txt("#resTrend"))
