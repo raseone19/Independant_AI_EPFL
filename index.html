@@ -24,8 +24,14 @@
 
   .hero { display: flex; flex-direction: column; gap: 14px; max-width: 760px; }
   h1 { margin: 0; font-size: clamp(38px, 6vw, 60px); line-height: 1.05; font-weight: 900; letter-spacing: -0.5px; }
-  .goal { margin: 0; font-size: 21px; }
-  .goal b { font-weight: 900; color: var(--green-deep); }
+  .more { display: flex; flex-direction: column; gap: 10px; }
+  .more details { background: var(--card); border-radius: 20px; }
+  .more summary { min-height: 56px; padding: 0 20px; display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 19px; font-weight: 900; color: var(--green-deep); cursor: pointer; list-style: none; }
+  .more summary::-webkit-details-marker { display: none; }
+  .more summary svg { flex: none; transition: transform .2s; }
+  .more details[open] summary svg { transform: rotate(180deg); }
+  .more summary:focus-visible { outline: 3px solid var(--green-deep); outline-offset: 2px; border-radius: 20px; }
+  .more p { margin: 0; padding: 0 20px 18px; font-size: 18px; }
 
   h2 { margin: 0 0 16px; font-size: 15px; font-weight: 900; letter-spacing: 1.2px; text-transform: uppercase; color: var(--green-deep); }
   .tests { display: flex; flex-wrap: wrap; gap: 20px; }
@@ -97,8 +103,16 @@
 
   <section class="hero">
     <h1>Welcome to Independ</h1>
-    <p class="goal"><b>Our goal:</b> help older people stay independent at home for longer, by measuring how they move and spotting early when it gets harder.</p>
-    <p class="goal"><b>How it works:</b> the phone’s camera follows the position of your body and counts each movement, like a coach would. Everything is analysed on the phone itself: the video is never sent.</p>
+    <div class="more">
+      <details>
+        <summary>Our goal<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1b7a50" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"></path></svg></summary>
+        <p>Help older people stay independent at home for longer, by measuring how they move and spotting early when it gets harder.</p>
+      </details>
+      <details>
+        <summary>How it works<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1b7a50" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"></path></svg></summary>
+        <p>The phone’s camera follows the position of your body and counts each movement, like a coach would. Everything is analysed on the phone itself: the video is never sent.</p>
+      </details>
+    </div>
   </section>
 
   <section>
