@@ -33,10 +33,10 @@ Safety: a sturdy chair against a wall, someone always next to the person, and on
 - **Reference:** the CDC number of stands for that age and sex, and whether the result is below it or within it. It is a reference, not a diagnosis.
 - **Next exercise** (3 times a week, from the Otago programme): 0 stands → stand up with both hands, 5 times; below the reference → with one hand, 5 times; at or above it → without hands, 10 times.
 - **Arms:** if the wrists leave the chest, the result adds a tip to keep the arms crossed.
-- **Result, kept short:** the number, the conclusion in big and in plain words ("Good for your age!" or "A little below others your age", from the CDC STEADI below-average cut-off), one line with the reference, one line of encouragement, the exercise. Timings per stand and the replay sit under a closed "For the team".
+- **Result, kept short:** the number, the conclusion in big and in plain words ("Good for your age!" or "A little below others your age", from the CDC STEADI below-average cut-off), one line with the reference, one line of encouragement, the exercise. Timings per stand, the replay and the counting setting only show in team mode: **/admin** (or `?admin=1`).
 - **Encouragement:** with a patient code, today against the last saved result: 2 or more up, the same (±1, the margin of the count), 2 or more down (mentions the nurse, never alarming), or "first result saved". Without a code, one line from the reference. Rules in `progressMessage()` and `CONFIG.progress` in `logic.js`.
 - **Many tests:** a small chart of the last 10 results with the reference as a dashed line, and one line for all of them: "15 tests since 7 Sept: from 5 to 12 times" (`chartPoints()`, `trendSummary()`). Same on the start screen once the code is typed. Demo code C-005 has 14 results.
-- **Coming soon:** one card: how you move, advice for the week.
+- **Coming soon:** one card: how you move, a short summary for the nurse.
 - **Last screen:** "Finish" deletes the recording from the phone, then three lines turn green only once each step really happened: analysed on the phone, video deleted, what was saved (the score under the code, or nothing).
 
 ## Patient code and database
@@ -85,7 +85,7 @@ Double-clicking the HTML file does not work: the browser blocks the code from lo
 
 ## Tuning
 
-The hip threshold can be changed on the phone: **Réglage / Setting** at the bottom of the start screen (0.15 to 0.60, kept on that phone). After a test it also shows how far the hips moved.
+The hip threshold can be changed on the phone in team mode (**/admin**): **Réglage / Setting** at the bottom of the start screen (0.15 to 0.60, kept on that phone). After a test it also shows how far the hips moved.
 
 Every threshold is in `CONFIG` at the top of `logic.js`:
 

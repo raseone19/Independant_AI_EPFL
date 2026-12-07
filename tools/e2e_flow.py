@@ -99,7 +99,7 @@ def main():
         check("conclusion_within", "good for your age" in txt("#resTitle").lower() or "bien pour" in txt("#resTitle").lower(), txt("#resTitle"))
         check("cheer_up", "2" in txt("#resCheer"), txt("#resCheer"))
         check("history_card", page.is_visible("#resHistory") and page.locator("#resChart circle").count() == 4 and "4 tests" in txt("#resTrend") and "from 6 to 11" in txt("#resTrend"), txt("#resTrend"))
-        check("team_details_closed", not page.is_visible("#resTimesCard"))
+        check("team_hidden_for_patients", not page.is_visible("#resTeam") and not page.is_visible("#tuneBox"))
         check("save_params", rep["saved"] and rep["saved"][-1]["p_code"] == "C-001" and rep["saved"][-1]["p_stands"] == 11, rep["saved"])
         shot("3_result_with_history")
         page.click("#finishBtn")
@@ -161,6 +161,15 @@ def main():
         page.wait_for_selector("#doneAgain:not([hidden])", timeout=10000)
         check("done_failed_honest", page.locator("#ck3.skip").count() == 1, txt("#ck3Text"))
         mode["offline"] = False
+
+        # 6b. Team mode via /admin: setting and "For the team" visible
+        page.goto(f"http://127.0.0.1:{a.port}/admin/")
+        page.wait_for_url("**/test.html?admin=1")
+        page.click(f"[data-lang={a.lang}]")
+        check("admin_shows_setting", page.is_visible("#tuneBox") and "team mode" in txt("#version"))
+        page.evaluate("(r) => window.__app.showResultFor(r)", result(10))
+        check("admin_shows_team", page.is_visible("#resTeam"))
+        page.goto(f"http://127.0.0.1:{a.port}/test.html")
 
         # 7. French
         page.evaluate("() => window.__app.hooks.newPerson()")

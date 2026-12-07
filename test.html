@@ -182,7 +182,7 @@
   <div class="grow"></div>
   <button id="startBtn" class="big" data-t="start"></button>
   <p class="note" data-t="privacy"></p>
-  <details class="tune">
+  <details class="tune" id="tuneBox">
     <summary><span data-t="tune"></span><span class="val" id="swingVal"></span></summary>
     <label for="swing" data-t="tuneLabel"></label>
     <input id="swing" type="range" min="0.15" max="0.60" step="0.05" />
@@ -300,6 +300,8 @@ const WASM_URL = local('wasm') ?? `https://cdn.jsdelivr.net/npm/@mediapipe/tasks
 const MODEL_URL = local('model') ?? 'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task';
 const FORCE_CPU = params.get('delegate') === 'CPU';
 const DEBUG = params.get('debug') === '1'; // adds the measured numbers under the result
+// Team mode (/admin, or ?admin=1): shows the counting setting and "For the team" (timings, replay). Hidden for patients.
+const ADMIN = params.get('admin') === '1' || /\/admin\/?$/.test(location.pathname);
 const SEATED_HOLD_MS = 1500; // seated and fully visible this long before the countdown starts
 
 // ------------------------------------------------------------ words
@@ -358,7 +360,7 @@ const T = {
     nextWhy: 'Prenez une chaise solide et gardez quelqu’un près de vous. Cet exercice vient d’un programme qui aide à éviter les chutes.',
     soonBadge: 'Bientôt',
     soon1: 'Comment vous bougez : vitesse, équilibre, fatigue',
-    soon2: 'Un conseil pour la semaine',
+    soon2: 'Un petit résumé pour votre infirmière',
     teamTitle: 'Pour l’équipe',
     finish: 'Terminer',
     doneTitle: 'Vos données restent privées', doneLead: 'On range tout…',
@@ -438,7 +440,7 @@ const T = {
     nextWhy: 'Use a sturdy chair and have someone nearby. This exercise comes from a programme that helps prevent falls.',
     soonBadge: 'Coming soon',
     soon1: 'How you move: speed, balance, tiredness',
-    soon2: 'Advice for the week',
+    soon2: 'A short summary for your nurse',
     teamTitle: 'For the team',
     finish: 'Finish',
     doneTitle: 'Your data stays private', doneLead: 'Tidying up…',
@@ -1206,7 +1208,7 @@ function renderResult() {
   // Timings per stand: shown to the team for now, to check them against real tests.
   const reps = (r.reps || []);
   $('resTimesCard').hidden = !(ok && reps.length);
-  $('resTeam').hidden = !(ok && reps.length) && !rec.frames.length && !DEBUG;
+  $('resTeam').hidden = !ADMIN || (!(ok && reps.length) && !rec.frames.length && !DEBUG);
   const num = (v) => v === null || v === undefined ? '–' : (app.lang === 'fr' ? String(v.toFixed(2)).replace('.', ',') : v.toFixed(2));
   $('resTimes').innerHTML = reps.map((x, i) => `<tr><td>${i + 1}</td><td>${num(x.upS)} s</td><td>${x.downS === null ? '–' : num(x.downS) + ' s'}</td></tr>`).join('');
   $('resPace').hidden = !r.pace;
@@ -1275,7 +1277,8 @@ L.CONFIG.chairStand.hipSwingRatio = Math.min(0.6, Math.max(0.15, Number(store.ge
 $('swing').addEventListener('input', (e) => setSwing(e.target.value));
 $('swingReset').addEventListener('click', () => setSwing(SWING_DEFAULT));
 setLang(initialLang());
-$('version').textContent = VERSION;
+$('version').textContent = ADMIN ? `${VERSION} · team mode` : VERSION;
+$('tuneBox').hidden = !ADMIN;
 
 $('goBtn').addEventListener('click', () => { if (app.phase === 'waiting') startCountdown(); });
 $('replayBtn').addEventListener('click', openReplay);
