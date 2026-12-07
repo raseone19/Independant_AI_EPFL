@@ -818,6 +818,28 @@ export function progressMessage(current, previous, cfg = CONFIG) {
   return { kind: 'same', delta };
 }
 
+/**
+ * Results to draw for one patient, oldest to newest: the last `max` saved ones, plus today's if given.
+ * `history` is newest first, as the database returns it: [{measured_at, stands}].
+ */
+export function chartPoints(history, today = null, max = 10) {
+  const past = (history || []).slice(0, today === null ? max : max - 1).reverse();
+  return today === null ? past : [...past, { measured_at: null, stands: today, today: true }];
+}
+
+/**
+ * One line for many tests: how many, since when, from what to what.
+ * recap: {total, first: {measured_at, stands}, sessions}; today: today's stands or null (not saved yet).
+ */
+export function trendSummary(recap, today = null) {
+  const list = recap?.sessions || [];
+  const n = (recap?.total ?? list.length) + (today === null ? 0 : 1);
+  if (!n) return null;
+  const first = recap?.first ?? (list.length ? list[list.length - 1] : null);
+  const latest = today ?? list[0]?.stands ?? null;
+  return { n, firstAt: first?.measured_at ?? null, from: first?.stands ?? today, to: latest };
+}
+
 /** Patient code as stored ("C-001"), or null. Accepts "c001", " C-001 ". Never a name. */
 export function normalizeCode(text) {
   const m = /^C-?(\d{3,6})$/i.exec(String(text ?? '').trim());

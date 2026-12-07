@@ -112,29 +112,20 @@
   .codeRow button { height: 52px; padding: 0 18px; border: 2px solid var(--line); border-radius: 16px; background: var(--card); color: var(--green-deep); font-size: 17px; font-weight: 800; cursor: pointer; }
   .hint { font-size: 15px; color: var(--muted); margin: 0; }
   .hint.warn { color: #8a5a00; }
-  .bars { list-style: none; margin: 0; padding: 0; display: grid; gap: 7px; }
-  .bars li { display: grid; grid-template-columns: 92px 1fr 30px; align-items: center; gap: 10px; font-size: 16px; font-weight: 700; }
-  .bars time { color: var(--muted); font-size: 15px; }
-  .bars .b { height: 14px; border-radius: 999px; background: #ddebe0; position: relative; overflow: hidden; }
-  .bars .b i { position: absolute; top: 0; bottom: 0; left: 0; background: #8cc9a5; border-radius: 999px; }
-  .bars li.today { color: var(--green-deep); font-weight: 900; }
-  .bars li.today .b i { background: var(--green); }
-  .bars b { text-align: right; font-variant-numeric: tabular-nums; }
   .refline { font-size: 15px; color: var(--muted); margin: 0; }
+  .chart svg { display: block; width: 100%; height: auto; }
+  .trend { font-size: 17px; font-weight: 800; margin: 0; }
+  .team { padding-bottom: 6px; }
+  .team > div, .team > button { margin-bottom: 10px; }
   /* result additions */
   .resultNumber.below { background: #fff1d6; color: #8a5a00; }
   .sub { margin: 0; font-size: 19px; font-weight: 700; color: var(--ink); }
   .src { font-size: 14px; color: var(--muted); margin: 0; line-height: 1.35; }
   .cheer { background: var(--mint); color: var(--green-deep); border-radius: 22px; padding: 14px 18px; font-size: 19px; font-weight: 800; line-height: 1.3; margin: 0; }
-  .card .how { font-size: 17px; font-weight: 700; margin: 0; }
   .card .why { font-size: 15px; color: var(--muted); margin: 0; line-height: 1.35; }
-  .soon { display: flex; flex-direction: column; gap: 10px; margin-top: 6px; }
   .soonHead { display: flex; align-items: center; gap: 10px; margin: 0; font-size: 17px; font-weight: 900; }
   .badge { background: #e8e2ff; color: #4b3a99; border-radius: 999px; padding: 3px 10px; font-size: 13px; font-weight: 900; white-space: nowrap; }
   .card.preview { border: 2px dashed var(--line); background: #fbfdfb; }
-  .card.preview h3 { margin: 0; font-size: 18px; font-weight: 900; }
-  .card.preview p { margin: 0; font-size: 16px; color: var(--muted); }
-  .example { font-size: 12px; font-weight: 900; text-transform: uppercase; letter-spacing: .06em; color: #7a8f85; }
   .advice { margin: 0; padding-left: 20px; font-size: 16px; color: var(--muted); display: grid; gap: 4px; }
   .actions { display: flex; flex-direction: column; gap: 10px; }
   a.big { display: flex; align-items: center; justify-content: center; text-decoration: none; }
@@ -179,8 +170,8 @@
   </div>
   <div id="recap" class="card" hidden>
     <p class="label" id="recapTitle"></p>
-    <ul class="bars" id="recapBars"></ul>
-    <p class="refline" id="recapRef"></p>
+    <div class="chart" id="recapChart"></div>
+    <p class="trend" id="recapTrend"></p>
   </div>
   <div class="setup">
     <label><span data-t="age"></span><span class="pick"><select id="age"></select><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1b7a50" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"></path></svg></span></label>
@@ -224,53 +215,33 @@
     <div id="resNumber" class="resultNumber"></div>
     <h1 id="resTitle"></h1>
     <p id="resSub" class="sub"></p>
-  </div>
-  <div id="resRefCard" class="card">
-    <div id="resDots" class="dots" aria-hidden="true"></div>
-    <p class="src" data-t="refSource"></p>
+    <p id="resSrc" class="src" data-t="refSource"></p>
   </div>
   <p id="resCheer" class="cheer" hidden></p>
   <div id="resExercise" class="card">
     <p class="label" data-t="nextTitle"></p>
     <p class="ex" id="resNext"></p>
-    <p class="how" data-t="nextHow"></p>
     <p class="why" data-t="nextWhy"></p>
   </div>
   <div id="resHistory" class="card" hidden>
     <p class="label" id="resHistTitle"></p>
-    <ul class="bars" id="resBars"></ul>
+    <div class="chart" id="resChart"></div>
+    <p class="trend" id="resTrend"></p>
   </div>
   <p id="resTip" class="tip" hidden></p>
-  <div id="resSoon" class="soon">
-    <p class="soonHead"><span class="badge" data-t="soonBadge"></span><span data-t="soonTitle"></span></p>
-    <div id="pvProgress" class="card preview">
-      <span class="example" data-t="example"></span>
-      <h3 data-t="pv1Title"></h3>
-      <p data-t="pv1Text"></p>
-      <svg viewBox="0 0 300 90" width="100%" height="90" aria-hidden="true">
-        <line x1="10" y1="38" x2="290" y2="38" stroke="#b8d9c4" stroke-width="2" stroke-dasharray="6 6"></line>
-        <polyline points="30,70 110,58 190,44 270,30" fill="none" stroke="#1b7a50" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"></polyline>
-        <g fill="#1b7a50"><circle cx="30" cy="70" r="6"></circle><circle cx="110" cy="58" r="6"></circle><circle cx="190" cy="44" r="6"></circle><circle cx="270" cy="30" r="7"></circle></g>
-      </svg>
-    </div>
-    <div class="card preview">
-      <span class="example" data-t="example"></span>
-      <h3 data-t="pv2Title"></h3>
-      <p data-t="pv2Text"></p>
-    </div>
-    <div class="card preview">
-      <span class="example" data-t="example"></span>
-      <h3 data-t="pv3Title"></h3>
-      <ul class="advice"><li data-t="pv3a"></li><li data-t="pv3b"></li><li data-t="pv3c"></li></ul>
-    </div>
+  <div id="resSoon" class="card preview">
+    <p class="soonHead"><span class="badge" data-t="soonBadge"></span></p>
+    <ul class="advice"><li data-t="soon1"></li><li data-t="soon2"></li></ul>
   </div>
-  <div id="resTimesCard" class="card" hidden>
-    <p class="label" data-t="timesTitle"></p>
-    <p class="pace" id="resPace"></p>
-    <table class="times"><thead><tr><th>#</th><th data-t="upCol"></th><th data-t="downCol"></th></tr></thead><tbody id="resTimes"></tbody></table>
-  </div>
-  <button id="replayBtn" class="second" data-t="replay" hidden></button>
-  <p id="resDebug" class="note" hidden></p>
+  <details id="resTeam" class="tune team">
+    <summary><span data-t="teamTitle"></span></summary>
+    <div id="resTimesCard" hidden>
+      <p class="pace" id="resPace"></p>
+      <table class="times"><thead><tr><th>#</th><th data-t="upCol"></th><th data-t="downCol"></th></tr></thead><tbody id="resTimes"></tbody></table>
+    </div>
+    <button id="replayBtn" class="second" data-t="replay" hidden></button>
+    <p id="resDebug" class="note" hidden></p>
+  </details>
   <div class="grow"></div>
   <div class="actions">
     <button id="finishBtn" class="big" data-t="finish"></button>
@@ -313,8 +284,8 @@
 </section>
 
 <script type="module">
-import * as L from './logic.js?v=14'; // change the number with every logic.js change, so phones do not keep an old copy
-const VERSION = 'v14';
+import * as L from './logic.js?v=15'; // change the number with every logic.js change, so phones do not keep an old copy
+const VERSION = 'v15';
 const SWING_DEFAULT = L.CONFIG.chairStand.hipSwingRatio;
 
 // ------------------------------------------------------------ settings
@@ -342,13 +313,14 @@ const T = {
     age: 'Âge', sex: 'Sexe', woman: 'Femme', man: 'Homme', cam: 'Caméra', front: 'Avant', back: 'Arrière',
     tune: 'Réglage', tuneLabel: 'Hauteur à monter pour compter une levée (en longueurs de buste)', tuneHelp: 'Plus bas : compte les petites levées, mais peut compter un simple mouvement sur la chaise. Plus haut : ne compte que les levées franches.', tuneReset: 'Remettre 0,35', lastSwing: (v) => `Dernier test : les hanches ont bougé de ${v}.`,
     start: 'Commencer',
-    privacy: 'La vidéo reste sur ce téléphone et est effacée à la fin. Avec un code patient, seul le score est enregistré.',
+    privacy: 'La vidéo reste sur ce téléphone. Avec un code, seul le score est enregistré.',
     codeLabel: 'Code patient', optional: '(facultatif)', codeLoad: 'Afficher', codeLoading: 'Recherche…',
     codeBad: 'Un code ressemble à C-001. Jamais de nom.',
-    codeNew: (c) => `Pas encore de résultat pour ${c}. Le résultat sera enregistré sous ce code.`,
+    codeNew: (c) => `Nouveau code : le résultat sera enregistré sous ${c}.`,
     codeOffline: 'Impossible de joindre la base de données. Le test fonctionne, mais rien ne sera enregistré.',
     recapTitle: (c) => `Derniers résultats de ${c}`,
-    refLine: (ref) => `Repère pour cet âge et ce sexe : ${ref} fois ou plus.`,
+    refShort: (ref) => `repère ${ref}`,
+    trend: (n, date, a, b) => n > 1 && date ? `${n} tests depuis le ${date} : ${a} → ${b} levées` : `Premier test : ${b} levées`,
     today: 'Aujourd’hui',
     loading: 'Préparation de la caméra…',
     no_person: 'Je ne vous vois pas encore.',
@@ -372,37 +344,36 @@ const T = {
     refTitle: 'Repère pour cet âge et ce sexe',
     concl: { within: 'Dans la moyenne ou au-dessus pour votre âge', below: 'En dessous de la moyenne pour votre âge' },
     who: (age, sex) => { const [a, b] = age.split('-'); return `les ${sex === 'F' ? 'femmes' : 'hommes'} de ${a} à ${b} ans`; },
-    sub: (n, ref, who) => `${n} fois debout en 30 secondes. Pour ${who}, le repère CDC est de ${ref} ou plus.`,
-    refSource: 'Basé sur le repère CDC STEADI, qui compare votre résultat à celui des personnes du même âge et du même sexe.',
+    sub: (n, ref, who) => `${n} levées en 30 s. Repère pour ${who} : ${ref} ou plus.`,
+    refSource: 'Source : CDC STEADI, personnes du même âge et du même sexe.',
     cheer: {
-      up: (d) => `${d} de plus que la dernière fois. Beau progrès, continuez !`,
-      same: 'Comme la dernière fois : votre force se maintient. L’exercice régulier aide à la garder.',
-      down: 'Un peu moins que la dernière fois. Ça arrive : fatigue, jour sans. Si c’est toujours plus bas la prochaine fois, parlez-en à votre infirmière.',
-      first: (c) => `Premier résultat enregistré pour ${c}. La prochaine fois, vous verrez vos progrès ici.`,
-      within: 'Bon résultat. Rester actif chaque jour aide à le garder.',
-      below: 'Chaque séance compte : l’exercice ci-dessous, 3 fois par semaine, aide à renforcer les jambes.',
+      up: (d) => `+${d} depuis la dernière fois. Continuez !`,
+      same: 'Comme la dernière fois. L’exercice aide à garder ce niveau.',
+      down: 'Un peu moins que la dernière fois. Ça arrive. Si ça reste plus bas, parlez-en à votre infirmière.',
+      first: (c) => `Premier résultat enregistré pour ${c}.`,
+      within: 'Bon résultat. Restez actif pour le garder.',
+      below: 'L’exercice ci-dessous, 3 fois par semaine, aide à renforcer les jambes.',
     },
-    histTitle: (c) => `Vos derniers résultats (${c})`,
-    nextHow: '3 fois par semaine, avec une chaise solide et quelqu’un à côté.',
-    nextWhy: 'Pour garder ou améliorer votre score. Tiré du programme Otago : des exercices à domicile qui ont réduit les chutes chez les personnes âgées dans les études.',
-    soonBadge: 'Bientôt', soonTitle: 'Ce qu’Independ montrera ensuite', example: 'Exemple',
-    pv1Title: 'Vos progrès dans le temps', pv1Text: 'Chaque visite ajoute un point : vous et votre infirmière voyez la tendance.',
-    pv2Title: 'Comment vous bougez', pv2Text: 'Vitesse de chaque levée, équilibre en vous levant et signes de fatigue pendant les 30 secondes.',
-    pv3Title: 'Conseil pour la semaine', pv3a: 'Répétez cet exercice jusqu’à la prochaine visite.', pv3b: 'Ajoutez une petite marche la plupart des jours.', pv3c: 'Gardez votre niveau cette semaine et parlez-en à votre infirmière.',
+    histTitle: (c) => `Résultats de ${c}`,
+    nextWhy: 'Chaise solide, quelqu’un à côté. Programme Otago, qui réduit les chutes.',
+    soonBadge: 'Bientôt',
+    soon1: 'Comment vous bougez : vitesse, équilibre, fatigue',
+    soon2: 'Un conseil pour la semaine',
+    teamTitle: 'Pour l’équipe',
     finish: 'Terminer',
-    doneTitle: 'Vos données restent privées', doneLead: 'Un instant, on range tout.',
-    ck1: 'La vidéo a été analysée sur ce téléphone. Elle n’a jamais été envoyée.',
-    ck2: 'Vidéo effacée de ce téléphone.',
-    ck3Wait: 'Vérification de ce qui est enregistré…',
-    ck3Saved: (c) => `Seul le score a été enregistré, sous ${c}. Ni nom, ni image.`,
-    ck3None: 'Pas de code patient : rien n’a été enregistré.',
-    ck3NotMeasured: 'Rien n’a été mesuré, donc rien n’a été enregistré.',
-    ck3Failed: 'Le score n’a pas pu être enregistré. Rien n’a quitté ce téléphone.',
-    home: 'Retour à l’accueil', newTest: 'Nouveau test, autre personne',
+    doneTitle: 'Vos données restent privées', doneLead: 'On range tout…',
+    ck1: 'Analysée sur ce téléphone, jamais envoyée.',
+    ck2: 'Vidéo effacée.',
+    ck3Wait: 'Vérification…',
+    ck3Saved: (c) => `Seul le score est enregistré, sous ${c}.`,
+    ck3None: 'Pas de code : rien n’est enregistré.',
+    ck3NotMeasured: 'Rien mesuré, rien enregistré.',
+    ck3Failed: 'Pas enregistré. Rien n’a quitté ce téléphone.',
+    home: 'Retour à l’accueil', newTest: 'Personne suivante',
     refNum: (ref) => `${ref} fois ou plus.`,
     refOk: 'Ce résultat est dans le repère.',
     refBelow: 'Ce résultat est en dessous du repère.',
-    nextTitle: 'Votre exercice',
+    nextTitle: 'Votre exercice, 3 fois par semaine',
     levels: ['Se lever en s’aidant des deux mains, 5 fois de suite.', 'Se lever en s’aidant d’une main, 5 fois de suite.', 'Se lever sans les mains, 10 fois de suite.'],
     armsTip: 'Astuce : gardez les bras croisés sur la poitrine pendant tout le test.',
     notSeen: 'Je ne vous ai pas assez bien vu pour compter.',
@@ -422,13 +393,14 @@ const T = {
     age: 'Age', sex: 'Sex', woman: 'Woman', man: 'Man', cam: 'Camera', front: 'Front', back: 'Back',
     tune: 'Setting', tuneLabel: 'How far the hips must rise to count a stand (in torso lengths)', tuneHelp: 'Lower: counts small stands, but may count a shuffle on the chair. Higher: counts only clear stands.', tuneReset: 'Back to 0.35', lastSwing: (v) => `Last test: the hips moved by ${v}.`,
     start: 'Start',
-    privacy: 'The video stays on this phone and is deleted at the end. With a patient code, only the score is saved.',
+    privacy: 'The video stays on this phone. With a code, only the score is saved.',
     codeLabel: 'Patient code', optional: '(optional)', codeLoad: 'Show', codeLoading: 'Looking up…',
     codeBad: 'A code looks like C-001. Never a name.',
-    codeNew: (c) => `No result yet for ${c}. The result will be saved under this code.`,
+    codeNew: (c) => `New code: the result will be saved under ${c}.`,
     codeOffline: 'Could not reach the database. The test works, but nothing will be saved.',
     recapTitle: (c) => `Last results for ${c}`,
-    refLine: (ref) => `Reference for this age and sex: ${ref} or more.`,
+    refShort: (ref) => `reference ${ref}`,
+    trend: (n, date, a, b) => n > 1 && date ? `${n} tests since ${date}: ${a} → ${b} stands` : `First test: ${b} stands`,
     today: 'Today',
     loading: 'Getting the camera ready…',
     no_person: 'I can’t see you yet.',
@@ -452,37 +424,36 @@ const T = {
     refTitle: 'Reference for this age and sex',
     concl: { within: 'Average or above for your age', below: 'Below average for your age' },
     who: (age, sex) => `${sex === 'F' ? 'women' : 'men'} aged ${age}`,
-    sub: (n, ref, who) => `${n} stands in 30 seconds. For ${who}, the CDC reference is ${ref} or more.`,
-    refSource: 'Based on the CDC STEADI reference, which compares your result with people of the same age and sex.',
+    sub: (n, ref, who) => `${n} stands in 30 s. Reference for ${who}: ${ref} or more.`,
+    refSource: 'Source: CDC STEADI, people of the same age and sex.',
     cheer: {
-      up: (d) => `${d} more than last time. Great progress, keep it up!`,
-      same: 'About the same as last time: your strength is holding. Regular exercise helps keep it that way.',
-      down: 'A bit lower than last time. That happens: tiredness, a bad day. If it is still lower next time, mention it to your nurse.',
-      first: (c) => `First result saved for ${c}. Next time you will see your progress here.`,
-      within: 'Good result. Staying active every day helps keep it.',
-      below: 'Every session counts: the exercise below, 3 times a week, helps make your legs stronger.',
+      up: (d) => `+${d} since last time. Keep it up!`,
+      same: 'Same as last time. Exercise helps you keep it.',
+      down: 'A bit lower than last time. That happens. If it stays lower, tell your nurse.',
+      first: (c) => `First result saved for ${c}.`,
+      within: 'Good result. Stay active to keep it.',
+      below: 'The exercise below, 3 times a week, helps make your legs stronger.',
     },
-    histTitle: (c) => `Your last results (${c})`,
-    nextHow: '3 times a week, with a sturdy chair and someone nearby.',
-    nextWhy: 'To keep or improve your score. From the Otago programme: home exercises that reduced falls in older people in studies.',
-    soonBadge: 'Coming soon', soonTitle: 'What Independ will show next', example: 'Example',
-    pv1Title: 'Your progress over time', pv1Text: 'Each visit adds a point, so you and your nurse can see the trend.',
-    pv2Title: 'How you move', pv2Text: 'Speed of each stand, balance as you stand up, and signs of tiredness during the 30 seconds.',
-    pv3Title: 'Advice for the week', pv3a: 'Repeat this exercise until the next visit.', pv3b: 'Add a short walk on most days.', pv3c: 'Keep your level this week and tell your nurse.',
+    histTitle: (c) => `Results for ${c}`,
+    nextWhy: 'Sturdy chair, someone nearby. Otago programme, shown to reduce falls.',
+    soonBadge: 'Coming soon',
+    soon1: 'How you move: speed, balance, tiredness',
+    soon2: 'Advice for the week',
+    teamTitle: 'For the team',
     finish: 'Finish',
-    doneTitle: 'Keeping your data private', doneLead: 'Just a moment, we are tidying up.',
-    ck1: 'The video was analysed on this phone. It was never sent.',
-    ck2: 'Video deleted from this phone.',
-    ck3Wait: 'Checking what is saved…',
-    ck3Saved: (c) => `Only the score was saved, under ${c}. No name, no picture.`,
-    ck3None: 'No patient code: nothing was saved.',
-    ck3NotMeasured: 'Nothing was measured, so nothing was saved.',
-    ck3Failed: 'The score could not be saved. Nothing left this phone.',
-    home: 'Back to home', newTest: 'New test, another person',
+    doneTitle: 'Your data stays private', doneLead: 'Tidying up…',
+    ck1: 'Analysed on this phone, never sent.',
+    ck2: 'Video deleted.',
+    ck3Wait: 'Checking…',
+    ck3Saved: (c) => `Only the score is saved, under ${c}.`,
+    ck3None: 'No code: nothing saved.',
+    ck3NotMeasured: 'Nothing measured, nothing saved.',
+    ck3Failed: 'Not saved. Nothing left this phone.',
+    home: 'Back to home', newTest: 'Next person',
     refNum: (ref) => `${ref} times or more.`,
     refOk: 'This result is within the reference.',
     refBelow: 'This result is below the reference.',
-    nextTitle: 'Your exercise',
+    nextTitle: 'Your exercise, 3 times a week',
     levels: ['Stand up using both hands, 5 times in a row.', 'Stand up using one hand, 5 times in a row.', 'Stand up without your hands, 10 times in a row.'],
     armsTip: 'Tip: keep your arms crossed on your chest for the whole test.',
     notSeen: 'I couldn’t see you well enough to count.',
@@ -513,7 +484,7 @@ const app = {
   feat: null, framingOk: false, framingReason: 'no_person',
   seatedSince: null, lostSince: null, runner: null, lastCount: 0, tenSaid: false,
   result: null,
-  code: null, history: null, hintState: null, savePromise: null, saved: null, // patient code, last results (newest first)
+  code: null, recap: null, hintState: null, savePromise: null, saved: null, // patient code; recap: {total, first, sessions (last 10, newest first)} once looked up
   lastTs: -1, lastVideoTime: -1, timers: [], wakeLock: null, spoken: { key: null, at: 0 },
   perf: { frames: 0, poseFrames: 0, fps: 0, lastTs: null },
 };
@@ -576,9 +547,32 @@ async function rpc(name, body, ms = 7000) {
 }
 
 const dayLabel = (iso) => new Date(iso).toLocaleDateString(app.lang === 'fr' ? 'fr-CH' : 'en-GB', { day: 'numeric', month: 'short' });
-function barsHtml(points, ref) {
-  const max = Math.max(1, ref ?? 0, ...points.map((p) => p.stands));
-  return points.map((p) => `<li${p.today ? ' class="today"' : ''}><time>${p.label}</time><span class="b"><i style="width:${Math.round((p.stands / max) * 100)}%"></i></span><b>${p.stands}</b></li>`).join('');
+// Small line chart of the last results: works the same for 2 tests or 30 (only the last 10 are drawn).
+function chartSvg(points, ref) {
+  const W = 320, H = 118, top = 22, bottom = 24, left = 16, right = 16;
+  const n = points.length;
+  const vals = points.map((p) => p.stands).concat(ref ?? []);
+  const lo = Math.max(0, Math.min(...vals) - 2), hi = Math.max(...vals) + 2;
+  const X = (i) => (n === 1 ? W / 2 : left + (i * (W - left - right)) / (n - 1));
+  const Y = (v) => (top + (1 - (v - lo) / (hi - lo)) * (H - top - bottom)).toFixed(1);
+  const label = (p) => (p.today ? t('today') : dayLabel(p.measured_at));
+  const txt = (x, y, anchor, size, weight, fill, words) => `<text x="${x}" y="${y}" text-anchor="${anchor}" font-size="${size}" font-weight="${weight}" fill="${fill}" font-family="Nunito, system-ui, sans-serif">${words}</text>`;
+  let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${points.map((p) => p.stands).join(', ')}">`;
+  if (ref !== null && ref !== undefined) {
+    s += `<line x1="0" x2="${W}" y1="${Y(ref)}" y2="${Y(ref)}" stroke="#a9d3b9" stroke-width="2" stroke-dasharray="5 5"></line>`;
+    s += txt(2, Number(Y(ref)) - 5, 'start', 11, 700, '#4a6157', t('refShort')(ref));
+  }
+  if (n > 1) s += `<polyline points="${points.map((p, i) => `${X(i)},${Y(p.stands)}`).join(' ')}" fill="none" stroke="#8cc9a5" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"></polyline>`;
+  points.forEach((p, i) => { const last = i === n - 1; s += `<circle cx="${X(i)}" cy="${Y(p.stands)}" r="${last ? 7 : 4.5}" fill="${last ? '#1b7a50' : '#8cc9a5'}"></circle>`; });
+  const lp = points[n - 1];
+  s += txt(Math.min(X(n - 1), W - 10), Number(Y(lp.stands)) - 12, 'middle', 15, 900, '#14603f', lp.stands);
+  if (n > 1) s += txt(X(0) - 8, H - 5, 'start', 12, 700, '#4a6157', label(points[0]));
+  s += txt(n > 1 ? X(n - 1) + 8 : W / 2, H - 5, n > 1 ? 'end' : 'middle', 12, 800, '#14603f', label(lp));
+  return s + '</svg>';
+}
+
+function trendText(sum) {
+  return sum ? t('trend')(sum.n, sum.firstAt ? dayLabel(sum.firstAt) : null, sum.from, sum.to) : '';
 }
 
 function setHint(key, arg, cls = '') { app.hintState = key ? { key, arg, cls } : null; renderHint(); }
@@ -592,19 +586,18 @@ function renderHint() {
 }
 
 function renderRecap() {
-  const list = (app.history || []).slice(0, 3).reverse();
+  const list = app.recap?.sessions || [];
   $('recap').hidden = !app.code || !list.length;
   if ($('recap').hidden) return;
-  const ref = L.chairStandReference($('age').value, $('sex').value);
   $('recapTitle').textContent = t('recapTitle')(app.code);
-  $('recapBars').innerHTML = barsHtml(list.map((s) => ({ label: dayLabel(s.measured_at), stands: s.stands })), ref);
-  $('recapRef').textContent = ref === null ? '' : t('refLine')(ref);
+  $('recapChart').innerHTML = chartSvg(L.chartPoints(list), L.chairStandReference($('age').value, $('sex').value));
+  $('recapTrend').textContent = trendText(L.trendSummary(app.recap));
 }
 
 // Look up the typed code: fills age and sex, shows the last results. The code is optional.
 async function loadCode() {
   const raw = $('code').value;
-  app.code = null; app.history = null;
+  app.code = null; app.recap = null;
   $('recap').hidden = true;
   if (!raw.trim()) return setHint(null);
   const code = L.normalizeCode(raw);
@@ -615,9 +608,9 @@ async function loadCode() {
   try {
     const r = await rpc('get_recap', { p_code: code });
     if (app.code !== code) return; // the code changed in the meantime
-    app.history = r?.sessions ?? [];
+    app.recap = r ?? { total: 0, first: null, sessions: [] };
     if (r) { $('age').value = r.age_band; $('sex').value = r.sex; }
-    if (!app.history.length) return setHint('codeNew', code);
+    if (!app.recap.sessions.length) return setHint('codeNew', code);
     setHint(null);
     renderRecap();
   } catch (e) {
@@ -917,7 +910,7 @@ async function start() {
   $('msg').className = '';
   $('msg').textContent = t('loading');
   show('camera');
-  if ($('code').value.trim() && app.history === null) loadCode(); // ready long before the 30 s end
+  if ($('code').value.trim() && app.recap === null) loadCode(); // ready long before the 30 s end
   try {
     if (!navigator.mediaDevices?.getUserMedia) throw new Error('This page needs https:// for the camera.');
     await loadModel();
@@ -1138,7 +1131,7 @@ function finish(result) {
 
 function showResult() {
   const r = app.result;
-  app.saved = null;
+  foldSaved();
   app.savePromise = null;
   renderResult();
   // Save the score under the patient code (optional). The last screen says what happened.
@@ -1148,13 +1141,21 @@ function showResult() {
       p_code: app.code, p_age_band: $('age').value, p_sex: $('sex').value, p_stands: score,
       p_quality: r.quality ?? null, p_arms_used_suspected: !!r.armsUsedSuspected,
     }).then((res) => {
-      app.saved = res;
-      app.history = [{ measured_at: new Date().toISOString(), stands: score }, ...(app.history || [])];
+      if (res) app.saved = { res, stands: score, measured_at: new Date().toISOString() };
       return res;
     }).catch((e) => { console.warn('save', e); return null; });
   }
   show('result');
   speak(r.reliable ? `${t('resultTitle')(r.stands)}. ${$('resTitle').textContent}.` : t('notSeen'));
+}
+
+// A result saved earlier in this visit ("Try again") joins the history before the next result is shown.
+function foldSaved() {
+  const sv = app.saved;
+  app.saved = null;
+  if (!sv || !app.recap) return;
+  const s = { measured_at: sv.measured_at, stands: sv.stands };
+  app.recap = { ...app.recap, total: (app.recap.total || 0) + 1, first: app.recap.first ?? s, sessions: [s, ...app.recap.sessions].slice(0, 10) };
 }
 
 function renderResult() {
@@ -1168,18 +1169,17 @@ function renderResult() {
   $('resNumber').classList.toggle('below', concl === 'below');
   $('resTitle').textContent = !ok ? t('notSeen') : concl ? t('concl')[concl] : t('resultTitle')(r.stands);
   $('resSub').textContent = !ok ? t('notSeenSub') : ref !== null ? t('sub')(r.stands, ref, t('who')(age, sex)) : t('resultTitle')(r.stands);
-  $('resRefCard').hidden = !(ok && ref !== null);
-  if (ok && ref !== null) $('resDots').innerHTML = Array.from({ length: ref }, (_, i) => `<i${i < score ? ' class="on"' : ''}></i>`).join('');
+  $('resSrc').hidden = !(ok && ref !== null);
 
-  // Encouragement: compared with the last saved result when there is a patient code, otherwise from the reference.
-  // app.history still holds the results before today here (today is added once it is saved).
-  const before = (app.history || []).filter((s) => !app.saved || s !== app.history[0]);
+  // Encouragement: against the last saved result when there is a patient code, otherwise from the reference.
+  const recap = app.code ? app.recap : null; // results before today
   $('resCheer').hidden = !ok;
   if (ok) {
     let text;
-    if (app.code && app.history !== null) {
-      const p = L.progressMessage(score, before[0]?.stands ?? null);
-      text = p.kind === 'first' ? t('cheer').first(app.code) : typeof t('cheer')[p.kind] === 'function' ? t('cheer')[p.kind](Math.abs(p.delta)) : t('cheer')[p.kind];
+    if (recap) {
+      const p = L.progressMessage(score, recap.sessions[0]?.stands ?? null);
+      const c = t('cheer')[p.kind];
+      text = p.kind === 'first' ? c(app.code) : typeof c === 'function' ? c(Math.abs(p.delta)) : c;
     } else {
       text = t('cheer')[concl ?? 'within'];
     }
@@ -1191,19 +1191,21 @@ function renderResult() {
   $('resTip').hidden = !(ok && r.armsUsedSuspected);
   $('resTip').textContent = t('armsTip');
 
-  // Real history when there is one, otherwise the "coming soon" example.
-  const past = ok && app.code ? before.slice(0, 3).reverse() : [];
-  $('resHistory').hidden = !past.length;
-  $('pvProgress').hidden = !!past.length;
-  if (past.length) {
+  // Over time: the last 10 results and one line for all of them (any number of tests).
+  const hasPast = ok && recap && recap.sessions.length > 0;
+  $('resHistory').hidden = !hasPast;
+  if (hasPast) {
     $('resHistTitle').textContent = t('histTitle')(app.code);
-    $('resBars').innerHTML = barsHtml([...past.map((s) => ({ label: dayLabel(s.measured_at), stands: s.stands })), { label: t('today'), stands: score, today: true }], ref);
+    $('resChart').innerHTML = chartSvg(L.chartPoints(recap.sessions, score), ref);
+    $('resTrend').textContent = trendText(L.trendSummary(recap, score));
   }
   $('resSoon').hidden = !ok;
+  $('resTeam').open = false;
 
   // Timings per stand: shown to the team for now, to check them against real tests.
   const reps = (r.reps || []);
   $('resTimesCard').hidden = !(ok && reps.length);
+  $('resTeam').hidden = !(ok && reps.length) && !rec.frames.length && !DEBUG;
   const num = (v) => v === null || v === undefined ? '–' : (app.lang === 'fr' ? String(v.toFixed(2)).replace('.', ',') : v.toFixed(2));
   $('resTimes').innerHTML = reps.map((x, i) => `<tr><td>${i + 1}</td><td>${num(x.upS)} s</td><td>${x.downS === null ? '–' : num(x.downS) + ' s'}</td></tr>`).join('');
   $('resPace').hidden = !r.pace;
@@ -1245,7 +1247,7 @@ async function finishFlow() {
 
 function newPerson() {
   $('code').value = '';
-  Object.assign(app, { code: null, history: null, result: null, saved: null, savePromise: null });
+  Object.assign(app, { code: null, recap: null, result: null, saved: null, savePromise: null });
   $('recap').hidden = true;
   setHint(null);
   show('start');
@@ -1266,7 +1268,7 @@ $('doneAgain').addEventListener('click', newPerson);
 $('codeBtn').addEventListener('click', loadCode);
 $('code').addEventListener('change', loadCode);
 $('code').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); $('code').blur(); } });
-$('code').addEventListener('input', () => { if (app.code && L.normalizeCode($('code').value) !== app.code) { app.code = null; app.history = null; $('recap').hidden = true; setHint(null); } });
+$('code').addEventListener('input', () => { if (app.code && L.normalizeCode($('code').value) !== app.code) { app.code = null; app.recap = null; $('recap').hidden = true; setHint(null); } });
 for (const id of ['age', 'sex']) $(id).addEventListener('change', () => { if (!$('recap').hidden) renderRecap(); });
 L.CONFIG.chairStand.hipSwingRatio = Math.min(0.6, Math.max(0.15, Number(store.get('sit-to-stand-swing', SWING_DEFAULT)) || SWING_DEFAULT));
 $('swing').addEventListener('input', (e) => setSwing(e.target.value));

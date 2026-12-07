@@ -554,3 +554,22 @@ test('patient code: normalised, names refused', () => {
   assert.equal(L.normalizeCode(''), null);
   assert.equal(L.normalizeCode(undefined), null);
 });
+
+test('chart points: last 10, oldest first, today last', () => {
+  const hist = Array.from({ length: 14 }, (_, i) => ({ measured_at: `d${14 - i}`, stands: 14 - i })); // newest first
+  const pts = L.chartPoints(hist, 15);
+  assert.equal(pts.length, 10);
+  assert.deepEqual(pts.slice(-2).map((p) => p.stands), [14, 15]);
+  assert.equal(pts[9].today, true);
+  assert.equal(pts[0].stands, 6);
+  assert.equal(L.chartPoints(hist).length, 10);
+  assert.deepEqual(L.chartPoints([], 7).map((p) => p.stands), [7]);
+});
+
+test('trend summary: counts every test, first ever to latest', () => {
+  const recap = { total: 14, first: { measured_at: '2026-09-07', stands: 5 }, sessions: [{ measured_at: 'x', stands: 11 }] };
+  assert.deepEqual(L.trendSummary(recap, 12), { n: 15, firstAt: '2026-09-07', from: 5, to: 12 });
+  assert.deepEqual(L.trendSummary(recap), { n: 14, firstAt: '2026-09-07', from: 5, to: 11 });
+  assert.equal(L.trendSummary({ total: 0, sessions: [] }), null);
+  assert.deepEqual(L.trendSummary({ total: 0, sessions: [] }, 8), { n: 1, firstAt: null, from: 8, to: 8 });
+});

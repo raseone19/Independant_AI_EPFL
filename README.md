@@ -33,10 +33,11 @@ Safety: a sturdy chair against a wall, someone always next to the person, and on
 - **Reference:** the CDC number of stands for that age and sex, and whether the result is below it or within it. It is a reference, not a diagnosis.
 - **Next exercise** (3 times a week, from the Otago programme): 0 stands → stand up with both hands, 5 times; below the reference → with one hand, 5 times; at or above it → without hands, 10 times.
 - **Arms:** if the wrists leave the chest, the result adds a tip to keep the arms crossed.
-- **Result title:** "Average or above for your age" or "Below average for your age" (CDC STEADI wording), then the count and the reference for that age band and sex.
-- **Encouragement:** with a patient code, today against the last saved result: 2 or more up, about the same (±1, the margin of the count), 2 or more down (mentions the nurse, never alarming), or "first result saved". Without a code, one line based on the reference. Rules in `progressMessage()` and `CONFIG.progress` in `logic.js`.
-- **Coming soon:** examples of progress over time, movement analysis and weekly advice, marked as examples. With a patient code and earlier results, the real last results replace the progress example.
-- **Last screen:** "Finish" deletes the recording from the phone, then shows three lines that turn green only once each step really happened: analysed on the phone, video deleted, and what was saved (the score under the code, or nothing).
+- **Result, kept short:** the number, the conclusion in big ("Average or above for your age" or "Below average for your age", CDC STEADI wording), one line with the reference, one line of encouragement, the exercise. Timings per stand and the replay sit under a closed "For the team".
+- **Encouragement:** with a patient code, today against the last saved result: 2 or more up, the same (±1, the margin of the count), 2 or more down (mentions the nurse, never alarming), or "first result saved". Without a code, one line from the reference. Rules in `progressMessage()` and `CONFIG.progress` in `logic.js`.
+- **Many tests:** a small chart of the last 10 results with the reference as a dashed line, and one line for all of them: "15 tests since 7 Sept: 5 → 12 stands" (`chartPoints()`, `trendSummary()`). Same on the start screen once the code is typed. Demo code C-005 has 14 results.
+- **Coming soon:** one card: how you move, advice for the week.
+- **Last screen:** "Finish" deletes the recording from the phone, then three lines turn green only once each step really happened: analysed on the phone, video deleted, what was saved (the score under the code, or nothing).
 
 ## Patient code and database
 

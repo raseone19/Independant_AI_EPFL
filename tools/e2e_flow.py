@@ -17,11 +17,15 @@ class Handler(http.server.SimpleHTTPRequestHandler):
 
 
 HISTORY = {  # made-up results, newest first
-    "C-001": {"code": "C-001", "age_band": "75-79", "sex": "F", "sessions": [
+    "C-001": {"code": "C-001", "age_band": "75-79", "sex": "F", "total": 3, "first": {"measured_at": "2026-11-02T10:00:00Z", "stands": 6}, "sessions": [
         {"measured_at": "2026-11-30T10:00:00Z", "stands": 9, "reference": 10, "suggested_level": 2},
         {"measured_at": "2026-11-16T10:00:00Z", "stands": 8, "reference": 10, "suggested_level": 2},
         {"measured_at": "2026-11-02T10:00:00Z", "stands": 6, "reference": 10, "suggested_level": 2},
     ]},
+    # many tests: 14 weekly results, only the last 10 come back
+    "C-005": {"code": "C-005", "age_band": "80-84", "sex": "F", "total": 14, "first": {"measured_at": "2026-09-07T10:00:00Z", "stands": 5},
+              "sessions": [{"measured_at": f"2026-{m:02d}-{d:02d}T10:00:00Z", "stands": v} for (m, d, v) in
+                           [(11, 30, 11), (11, 23, 11), (11, 16, 10), (11, 9, 9), (11, 2, 10), (10, 26, 9), (10, 19, 9), (10, 12, 8), (10, 5, 7), (9, 28, 8)]]},
 }
 
 
@@ -80,7 +84,7 @@ def main():
         page.wait_for_selector("#recap:not([hidden])")
         check("code_normalised", page.input_value("#code") == "C-001")
         check("age_sex_from_db", page.input_value("#age") == "75-79" and page.input_value("#sex") == "F")
-        check("recap_three_rows", page.locator("#recapBars li").count() == 3)
+        check("recap_chart", page.locator("#recapChart circle").count() == 3 and "3 tests" in txt("#recapTrend"), txt("#recapTrend"))
         shot("2_start_recap")
 
         # 2. Result for that patient: +2 vs last time, saved, history with today
@@ -88,8 +92,8 @@ def main():
         page.wait_for_function("() => window.__app.saved")
         check("conclusion_within", "above" in txt("#resTitle").lower() or "dessus" in txt("#resTitle").lower(), txt("#resTitle"))
         check("cheer_up", "2" in txt("#resCheer"), txt("#resCheer"))
-        check("history_card", page.is_visible("#resHistory") and page.locator("#resBars li").count() == 4)
-        check("example_hidden_when_real_history", not page.is_visible("#pvProgress"))
+        check("history_card", page.is_visible("#resHistory") and page.locator("#resChart circle").count() == 4 and "4 tests" in txt("#resTrend") and "6 → 11" in txt("#resTrend"), txt("#resTrend"))
+        check("team_details_closed", not page.is_visible("#resTimesCard"))
         check("save_params", rep["saved"] and rep["saved"][-1]["p_code"] == "C-001" and rep["saved"][-1]["p_stands"] == 11, rep["saved"])
         shot("3_result_with_history")
         page.click("#finishBtn")
@@ -104,7 +108,7 @@ def main():
         page.select_option("#age", "80-84"); page.select_option("#sex", "M")
         page.evaluate("(r) => window.__app.showResultFor(r)", result(7))
         check("conclusion_below", "below" in txt("#resTitle").lower() or "dessous" in txt("#resTitle").lower(), txt("#resTitle"))
-        check("example_progress_shown", page.is_visible("#pvProgress") and not page.is_visible("#resHistory"))
+        check("no_history_without_code", not page.is_visible("#resHistory") and page.is_visible("#resSoon"))
         shot("5_result_no_code")
         page.click("#finishBtn")
         page.wait_for_selector("#doneAgain:not([hidden])", timeout=8000)
@@ -124,6 +128,21 @@ def main():
         page.evaluate("() => window.__app.hooks.newPerson()")
         page.fill("#code", "Maria Rossi"); page.click("#codeBtn")
         check("name_refused", "C-001" in txt("#codeMsg") and page.evaluate("() => window.__app.code") is None, txt("#codeMsg"))
+
+        # 5b. Many tests: chart of the last 10 (9 saved + today), summary counts all 15
+        page.evaluate("() => window.__app.hooks.newPerson()")
+        page.fill("#code", "C-005"); page.click("#codeBtn")
+        page.wait_for_selector("#recap:not([hidden])")
+        check("many_recap", page.locator("#recapChart circle").count() == 10 and "14 tests" in txt("#recapTrend"), txt("#recapTrend"))
+        shot("2c_start_many", full=False)
+        page.evaluate("(r) => window.__app.showResultFor(r)", result(12))
+        page.wait_for_function("() => window.__app.saved")
+        check("many_result", page.locator("#resChart circle").count() == 10 and "15 tests" in txt("#resTrend") and "5 → 12" in txt("#resTrend"), txt("#resTrend"))
+        shot("3b_result_many")
+        # try again in the same visit: the saved 12 becomes "last time"
+        page.evaluate("(r) => window.__app.showResultFor(r)", result(9))
+        check("again_compares_with_saved", "lower" in txt("#resCheer").lower() or "moins" in txt("#resCheer"), txt("#resCheer"))
+        check("again_counts_saved", "16 tests" in txt("#resTrend"), txt("#resTrend"))
 
         # 6. Offline: the test still works, the last screen says nothing was saved
         page.evaluate("() => window.__app.hooks.newPerson()")

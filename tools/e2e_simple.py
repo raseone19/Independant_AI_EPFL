@@ -49,7 +49,6 @@ def main():
             page.evaluate("(r) => window.__app.showResultFor(r)", r)
             report["steps"][name] = page.evaluate("""() => Object.fromEntries(['resNumber','resTitle','resSub','resCheer','resNext','resTip','resPace']
                 .map(id => [id, document.getElementById(id).closest('[hidden]') ? null : document.getElementById(id).textContent]))""")
-            report["steps"][name]["dots"] = page.evaluate("() => [document.querySelectorAll('#resDots i.on').length, document.querySelectorAll('#resDots i').length]")
             page.screenshot(path=str(out / f"2_result_{name}.png"), full_page=True)
         # Replay: record 4 s of the fake camera through the real recording code, then open the replay screen.
         reps = [{"upS": 0.8, "downS": 0.6, "upFrom": 0.5, "upTo": 1.3, "downFrom": 1.8, "downTo": 2.4},
@@ -73,6 +72,7 @@ def main():
             return { mime: T.rec.mime, url: !!T.rec.url, chunks: T.rec.chunks.length, frames: T.rec.frames.length, offset: Math.round(T.rec.offsetMs) };
         }""")
         page.evaluate("(r) => window.__app.showResultFor(r)", rr)
+        page.click("#resTeam summary")
         report["steps"]["replay_button"] = page.is_visible("#replayBtn")
         page.click("#replayBtn")
         page.wait_for_timeout(500)
