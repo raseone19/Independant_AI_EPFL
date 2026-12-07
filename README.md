@@ -8,6 +8,8 @@ Three pages:
 - **`test.html`, the simple screen.** One exercise, the 30-second chair stand. Spoken guidance in French or English, age, sex and camera set on the start screen, a hands-free start once the person is seated and fully in view (or the **Start now** button), a big counter that also counts out loud, then the result, the reference for that age and sex, and the next exercise. An optional **patient code** (C-001) shows the last results before the test and saves the score after it; a last screen says what happened to the data.
 - **`nurse.html`, the full nurse version.** Timed Up and Go, 30-second chair stand and 4-stage balance, a report with CDC references and the trend against the last visit, proposed exercise levels and a session JSON.
 
+**Releasing a change:** bump `VERSION` in `test.html` (and the `?v=` on the `logic.js` import if it changed) and put the same value in `version.json`. Phones holding an old copy of the page reload once by themselves when they see a newer `version.json`.
+
 ## Live app
 
 **https://raseone19.github.io/Independant_AI_EPFL/** (landing page). The chair stand test is at `/test.html`, the nurse version at `/nurse.html`.

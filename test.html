@@ -308,8 +308,8 @@
 </section>
 
 <script type="module">
-import * as L from './logic.js?v=16'; // change the number with every logic.js change, so phones do not keep an old copy
-const VERSION = 'v16';
+import * as L from './logic.js?v=17'; // change the number with every logic.js change, so phones do not keep an old copy
+const VERSION = 'v17';
 const SWING_DEFAULT = L.CONFIG.chairStand.hipSwingRatio;
 
 // ------------------------------------------------------------ settings
@@ -1321,6 +1321,12 @@ $('swing').addEventListener('input', (e) => setSwing(e.target.value));
 $('swingReset').addEventListener('click', () => setSwing(SWING_DEFAULT));
 setLang(initialLang());
 $('version').textContent = ADMIN ? `${VERSION} · team mode` : VERSION;
+// Browsers may keep an old copy of this page for up to 10 minutes (GitHub Pages). If a newer
+// version is online, reload once so nobody tests with old rules or an old voice choice.
+fetch('./version.json', { cache: 'no-store' }).then((r) => r.json()).then(({ v }) => {
+  const key = 'independ-reloaded-for';
+  if (v && v !== VERSION && sessionStorage.getItem(key) !== v) { sessionStorage.setItem(key, v); location.reload(); }
+}).catch(() => {});
 voicesReady().then(showVoiceNote);
 $('tuneBox').hidden = !ADMIN;
 
