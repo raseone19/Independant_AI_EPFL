@@ -56,6 +56,12 @@ The code is optional. Typing it on the start screen looks it up and fills in age
 3. `npm test` must pass before merging (Node 20+). Changing a threshold? Say which clips you replayed and what changed.
 4. **Never commit videos of people.** `recordings/`, `*.mp4` and `*.mov` are git-ignored: keep test clips on your own drive.
 
+## Voice
+
+The phone's own voices read the instructions. The app picks a **native voice for each language** (`pickBestVoice()` in `logic.js`): British English first for English, French from France or Switzerland first for French, and the most natural voice the phone has (Enhanced, Premium, Natural, Online, Google). It never reads French with an English voice or the reverse: if the phone has no voice for the language, the words show on screen, a note says so, and nothing is read. It also waits for the phone's voice list (up to 1.5 s) instead of falling back to the default voice. In team mode (/admin), the line at the bottom shows which voice is used.
+
+For the most natural voice: on an iPhone, Settings › Accessibility › Spoken Content › Voices, download an "Enhanced" or "Premium" voice for English (UK) and French; on a computer, Edge has the most natural voices.
+
 ## Test API
 
 `api/` holds a small API to try how data comes in (from the app, a nurse, a Spitex system) and goes out (webhooks, FHIR export). Start it with `pip install -r api/requirements.txt` then `python -m api`, and open http://localhost:8000/docs. It also runs in GitHub Codespaces. Fake data only; details in [api/README.md](api/README.md).

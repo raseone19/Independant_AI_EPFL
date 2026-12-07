@@ -840,6 +840,43 @@ export function trendSummary(recap, today = null) {
   return { n, firstAt: first?.measured_at ?? null, from: first?.stands ?? today, to: latest };
 }
 
+// ---------------------------------------------------------------- voice
+// The phone has many voices. Pick a native one for the language, the most natural first,
+// and NEVER a voice of another language (French read by an English voice sounds wrong).
+export const VOICE_PREFS = {
+  en: { regions: ['en-gb', 'en-ie', 'en-au', 'en-us', 'en-ca'], names: /sonia|libby|ryan|maisie|thomas|daniel|kate|serena|arthur|martha|google uk english/ },
+  fr: { regions: ['fr-fr', 'fr-ch', 'fr-be', 'fr-ca'], names: /denise|henri|eloise|vivienne|remy|ariane|fabrice|thomas|audrey|aurélie|aurelie|amélie|amelie|marie|google français|google francais/ },
+};
+const NOVELTY = /^(eddy|flo|grandma|grandpa|reed|rocko|sandy|shelley|albert|bahh|bells|boing|bubbles|cellos|jester|organ|superstar|trinoids|whisper|wobble|zarvox|bad news|good news|junior|ralph|fred|kathy|jacques)\b/;
+
+/** Score of one voice for a language, or -1 when it must not be used. voice: {name, lang, localService}. */
+export function voiceScore(voice, lang) {
+  const pref = VOICE_PREFS[lang];
+  const l = String(voice?.lang || '').replace('_', '-').toLowerCase();
+  if (!pref || !l.startsWith(lang)) return -1;
+  const n = String(voice.name || '').toLowerCase();
+  if (NOVELTY.test(n)) return -1;
+  let s = 0;
+  if (/natural|neural|premium|enhanced|améliorée|amelioree|siri/.test(n)) s += 60;
+  if (/online|google/.test(n)) s += 30;
+  if (pref.names.test(n)) s += 15;
+  if (/compact|espeak|eloquence/.test(n)) s -= 50;
+  const r = pref.regions.indexOf(l);
+  s += r === -1 ? 0 : 12 - r * 2;
+  if (voice.localService) s += 1;
+  return s;
+}
+
+/** Best native voice for the language, or null if the device has none (then the app stays silent). */
+export function pickBestVoice(voices, lang) {
+  let best = null, top = -1;
+  for (const v of voices || []) {
+    const sc = voiceScore(v, lang);
+    if (sc > top) { top = sc; best = v; }
+  }
+  return best;
+}
+
 /** Patient code as stored ("C-001"), or null. Accepts "c001", " C-001 ". Never a name. */
 export function normalizeCode(text) {
   const m = /^C-?(\d{3,6})$/i.exec(String(text ?? '').trim());

@@ -573,3 +573,20 @@ test('trend summary: counts every test, first ever to latest', () => {
   assert.equal(L.trendSummary({ total: 0, sessions: [] }), null);
   assert.deepEqual(L.trendSummary({ total: 0, sessions: [] }, 8), { n: 1, firstAt: null, from: 8, to: 8 });
 });
+
+test('voice: native language only, most natural first', () => {
+  const V = (name, lang, localService = true) => ({ name, lang, localService });
+  const list = [V('Samantha', 'en-US'), V('Google UK English Female', 'en-GB', false), V('Daniel (Enhanced)', 'en-GB'),
+    V('Thomas', 'fr-FR'), V('Microsoft Denise Online (Natural) - French (France)', 'fr-FR', false), V('Albert', 'en-US'), V('Amélie', 'fr-CA')];
+  assert.equal(L.pickBestVoice(list, 'en').name, 'Daniel (Enhanced)');
+  assert.equal(L.pickBestVoice(list, 'fr').name, 'Microsoft Denise Online (Natural) - French (France)');
+  // never an English voice for French, even if it is the only one
+  assert.equal(L.pickBestVoice([V('Daniel', 'en-GB'), V('Samantha', 'en-US')], 'fr'), null);
+  assert.equal(L.pickBestVoice([V('Thomas', 'fr-FR')], 'en'), null);
+  // novelty voices are never used
+  assert.equal(L.pickBestVoice([V('Albert', 'en-US')], 'en'), null);
+  // region order when quality is equal: en-GB before en-US, fr-FR before fr-CA
+  assert.equal(L.pickBestVoice([V('A', 'en-US'), V('B', 'en-GB')], 'en').name, 'B');
+  assert.equal(L.pickBestVoice([V('A', 'fr-CA'), V('B', 'fr_FR')], 'fr').name, 'B');
+  assert.equal(L.pickBestVoice([], 'en'), null);
+});

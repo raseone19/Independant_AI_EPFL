@@ -200,6 +200,7 @@
   <div class="grow"></div>
   <button id="startBtn" class="big" data-t="start"></button>
   <p class="note" data-t="privacy"></p>
+  <p id="voiceMsg" class="hint warn" hidden></p>
   <details class="tune" id="tuneBox">
     <summary><span data-t="tune"></span><span class="val" id="swingVal"></span></summary>
     <label for="swing" data-t="tuneLabel"></label>
@@ -307,8 +308,8 @@
 </section>
 
 <script type="module">
-import * as L from './logic.js?v=15'; // change the number with every logic.js change, so phones do not keep an old copy
-const VERSION = 'v15';
+import * as L from './logic.js?v=16'; // change the number with every logic.js change, so phones do not keep an old copy
+const VERSION = 'v16';
 const SWING_DEFAULT = L.CONFIG.chairStand.hipSwingRatio;
 
 // ------------------------------------------------------------ settings
@@ -339,6 +340,7 @@ const T = {
     tune: 'Réglage', tuneLabel: 'Hauteur à monter pour compter une levée (en longueurs de buste)', tuneHelp: 'Plus bas : compte les petites levées, mais peut compter un simple mouvement sur la chaise. Plus haut : ne compte que les levées franches.', tuneReset: 'Remettre 0,35', lastSwing: (v) => `Dernier test : les hanches ont bougé de ${v}.`,
     start: 'Commencer',
     privacy: 'La vidéo reste sur cet appareil. Avec un code, seul le score est enregistré.',
+    noVoice: 'Pas de voix française sur cet appareil : les consignes s’affichent mais ne sont pas lues.',
     codeLabel: 'Code patient', optional: '(facultatif)', codeLoad: 'Afficher', codeLoading: 'Recherche…',
     codeBad: 'Un code ressemble à C-001. Jamais de nom.',
     codeNew: (c) => `Nouveau code : le résultat sera enregistré sous ${c}.`,
@@ -419,6 +421,7 @@ const T = {
     tune: 'Setting', tuneLabel: 'How far the hips must rise to count a stand (in torso lengths)', tuneHelp: 'Lower: counts small stands, but may count a shuffle on the chair. Higher: counts only clear stands.', tuneReset: 'Back to 0.35', lastSwing: (v) => `Last test: the hips moved by ${v}.`,
     start: 'Start',
     privacy: 'The video stays on this device. With a code, only the score is saved.',
+    noVoice: 'No English voice on this device: the instructions show on screen but are not read aloud.',
     codeLabel: 'Patient code', optional: '(optional)', codeLoad: 'Show', codeLoading: 'Looking up…',
     codeBad: 'A code looks like C-001. Never a name.',
     codeNew: (c) => `New code: the result will be saved under ${c}.`,
@@ -490,7 +493,6 @@ const T = {
     cameraError: 'The camera won’t open. Allow the camera in the browser, then try again.',
   },
 };
-const VOICE = { fr: 'fr-CH', en: 'en-GB' };
 
 // ------------------------------------------------------------ state
 const $ = (id) => document.getElementById(id);
@@ -529,6 +531,8 @@ function setLang(lang) {
   if (!$('recap').hidden) renderRecap();
   if (!$('result').hidden && app.result) renderResult();
   document.querySelectorAll('.lang').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.lang === app.lang)));
+  try { speechSynthesis.cancel(); } catch {}
+  showVoiceNote();
 }
 
 function initialLang() {
@@ -645,50 +649,66 @@ async function loadCode() {
 }
 
 // ------------------------------------------------------------ voice
-// Phones ship several voices per language; the default one is often the most robotic.
-// Pick the most natural one available: neural / enhanced voices first, then a regional match.
+// A native voice for each language (logic.js pickBestVoice): English read by an English voice,
+// French by a French one. If the device has none for the language, the words show but are not read.
 const voiceCache = {};
+let voicesLoaded = false;
+function deviceVoices() {
+  try { const v = speechSynthesis.getVoices(); if (v.length) voicesLoaded = true; return v; } catch { return []; }
+}
 function pickVoice(lang) {
   if (voiceCache[lang]) return voiceCache[lang];
-  let voices = [];
-  try { voices = speechSynthesis.getVoices(); } catch {}
-  const base = VOICE[lang].slice(0, 2).toLowerCase();
-  const score = (v) => {
-    const l = (v.lang || '').replace('_', '-').toLowerCase();
-    if (!l.startsWith(base)) return -1;
-    const n = v.name.toLowerCase();
-    let s = 0;
-    if (/natural|neural|premium|enhanced|améliorée|siri/.test(n)) s += 50;
-    if (/google|online/.test(n)) s += 30;
-    if (/compact|espeak|eloquence/.test(n)) s -= 40;
-    if (/^(eddy|flo|grandma|grandpa|reed|rocko|sandy|shelley|albert|bahh|bells|boing|bubbles|cellos|jester|organ|superstar|trinoids|whisper|wobble|zarvox|bad news|good news|junior|ralph|fred|kathy)\b/.test(n)) s -= 60; // novelty voices
-    if (l === VOICE[lang].toLowerCase()) s += 10;
-    else if (l === (base === 'fr' ? 'fr-fr' : 'en-gb')) s += 8;
-    if (v.localService) s += 2;
-    return s;
-  };
-  const best = voices.map((v) => [score(v), v]).filter(([s]) => s >= 0).sort((a, b) => b[0] - a[0])[0];
-  if (best) voiceCache[lang] = best[1];
-  return best ? best[1] : null;
+  const v = L.pickBestVoice(deviceVoices(), lang);
+  if (v) voiceCache[lang] = v;
+  return v;
 }
-try { speechSynthesis.addEventListener('voiceschanged', () => { for (const k of Object.keys(voiceCache)) delete voiceCache[k]; }); } catch {}
+// Many browsers fill the voice list a moment after the page opens: wait for it (max 1.5 s)
+// instead of speaking with the browser's default voice, which is often English.
+function voicesReady(ms = 1500) {
+  if (voicesLoaded || deviceVoices().length) return Promise.resolve();
+  return new Promise((ok) => {
+    const t0 = Date.now();
+    const tick = () => (deviceVoices().length || Date.now() - t0 > ms ? ok() : setTimeout(tick, 100));
+    tick();
+  });
+}
+function showVoiceNote() {
+  const none = voicesLoaded && !pickVoice(app.lang);
+  $('voiceMsg').hidden = !none;
+  if (none) $('voiceMsg').textContent = t('noVoice');
+  if (ADMIN) $('version').textContent = `${VERSION} · team mode · voice: ${pickVoice(app.lang)?.name ?? 'none'}`;
+}
+try {
+  speechSynthesis.addEventListener('voiceschanged', () => {
+    for (const k of Object.keys(voiceCache)) delete voiceCache[k];
+    deviceVoices();
+    showVoiceNote();
+  });
+} catch {}
+
 function speak(text, onEnd) {
   let finished = false;
   const done = () => { if (!finished) { finished = true; onEnd?.(); } };
+  const fallback = () => { if (onEnd) setTimeout(done, 800 + (text || '').length * 60); };
+  const lang = app.lang;
   try {
-    if (!text || !('speechSynthesis' in window)) { if (onEnd) setTimeout(done, 1200); return; }
-    const u = new SpeechSynthesisUtterance(text);
-    const voice = pickVoice(app.lang);
-    if (voice) u.voice = voice;
-    u.lang = voice?.lang || VOICE[app.lang];
-    u.rate = 0.95;
-    u.onend = done;
-    u.onerror = done;
-    if (speechSynthesis.speaking || speechSynthesis.pending) speechSynthesis.cancel();
-    speechSynthesis.speak(u);
-    if (onEnd) setTimeout(done, 800 + text.length * 85); // in case onend never fires
+    if (!text || !('speechSynthesis' in window)) return fallback();
+    const say = () => { try {
+      const voice = pickVoice(lang);
+      if (!voice) return fallback(); // no native voice: stay silent rather than read with a wrong accent
+      const u = new SpeechSynthesisUtterance(text);
+      u.voice = voice;
+      u.lang = voice.lang;
+      u.rate = 0.95;
+      u.onend = done;
+      u.onerror = done;
+      if (speechSynthesis.speaking || speechSynthesis.pending) speechSynthesis.cancel();
+      speechSynthesis.speak(u);
+      if (onEnd) setTimeout(done, 800 + text.length * 85); // in case onend never fires
+    } catch { fallback(); } };
+    if (voicesLoaded || deviceVoices().length) say(); else voicesReady().then(say);
   } catch {
-    if (onEnd) setTimeout(done, 1200);
+    fallback();
   }
 }
 
@@ -1301,6 +1321,7 @@ $('swing').addEventListener('input', (e) => setSwing(e.target.value));
 $('swingReset').addEventListener('click', () => setSwing(SWING_DEFAULT));
 setLang(initialLang());
 $('version').textContent = ADMIN ? `${VERSION} · team mode` : VERSION;
+voicesReady().then(showVoiceNote);
 $('tuneBox').hidden = !ADMIN;
 
 $('goBtn').addEventListener('click', () => { if (app.phase === 'waiting') startCountdown(); });
