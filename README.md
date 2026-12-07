@@ -37,7 +37,7 @@ Safety: a sturdy chair against a wall, someone always next to the person, and on
 - **Encouragement:** with a patient code, today against the last saved result: 2 or more up, the same (±1, the margin of the count), 2 or more down (mentions the nurse, never alarming), or "first result saved". Without a code, one line from the reference. Rules in `progressMessage()` and `CONFIG.progress` in `logic.js`.
 - **Many tests:** a small chart of the last 10 results with the reference as a dashed line, and one line for all of them: "15 tests since 7 Sept: from 5 to 12 times" (`chartPoints()`, `trendSummary()`). Same on the start screen once the code is typed. Demo code C-005 has 14 results.
 - **Coming soon:** one card: how you move, a short summary for the nurse.
-- **Last screen:** "Finish" deletes the recording from the phone, then three lines turn green only once each step really happened: analysed on the phone, video deleted, what was saved (the score under the code, or nothing).
+- **Last screen:** "Finish" deletes the recording from the phone, then three lines turn green only once each step really happened: analysed on the phone, no video saved, what was saved (the score under the code, or nothing).
 
 ## Patient code and database
 
