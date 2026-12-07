@@ -23,6 +23,21 @@
     padding: max(22px, env(safe-area-inset-top)) max(22px, env(safe-area-inset-right)) max(22px, env(safe-area-inset-bottom)) max(22px, env(safe-area-inset-left));
   }
   .top { display: flex; align-items: center; justify-content: space-between; }
+  .colA, .colB { display: contents; } /* phone: one column, same order */
+  /* Computer: two columns on the start and result screens, a narrow centred card for the last screen */
+  @media (min-width: 900px) {
+    html, body { background: var(--bg); }
+    .page.wide { max-width: 1080px; display: grid; grid-template-columns: 1fr 1fr; column-gap: 56px; row-gap: 22px; align-content: start; align-items: start; padding-top: 36px; padding-bottom: 48px; }
+    .page.wide > .top { grid-column: 1 / -1; }
+    .colA, .colB { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+    #start .colA { position: sticky; top: 36px; }
+    #start h1 { font-size: 48px; }
+    #result.page.wide { align-content: center; align-items: center; }
+    #result .hero h1 { font-size: 36px; }
+    #result .resultNumber { width: 180px; height: 180px; font-size: 112px; }
+    .page.wide .grow { display: none; }
+    #done { max-width: 560px; }
+  }
   .brand { display: flex; align-items: center; gap: 8px; font-weight: 900; font-size: 20px; color: var(--green-deep); }
   .langs { display: flex; background: var(--card); border-radius: 999px; padding: 4px; }
   .lang { min-height: 44px; padding: 0 16px; border: 0; border-radius: 999px; background: transparent; color: var(--muted); font-size: 16px; font-weight: 800; cursor: pointer; }
@@ -148,7 +163,7 @@
 <body>
 
 <!-- 1. Start -->
-<section id="start" class="page">
+<section id="start" class="page wide">
   <div class="top">
     <div class="brand"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#1b7a50" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19c0-8 5-13 14-14 0 9-5 14-14 14z"></path><path d="M5 19c3-4 6-7 10-9"></path></svg>Independ</div>
     <div class="langs" role="group" aria-label="Langue / Language">
@@ -156,6 +171,7 @@
       <button class="lang" data-lang="en" aria-label="English">EN</button>
     </div>
   </div>
+  <div class="colA">
   <h1 data-t="title"></h1>
   <p class="lead" data-t="subtitle"></p>
   <ol class="steps">
@@ -163,6 +179,8 @@
     <li><span class="n">2</span><span><b data-t="step2a"></b> <span data-t="step2b"></span></span></li>
     <li><span class="n">3</span><span><b data-t="step3a"></b> <span data-t="step3b"></span></span></li>
   </ol>
+  </div>
+  <div class="colB">
   <div class="patient">
     <label for="code"><span data-t="codeLabel"></span> <span class="opt" data-t="optional"></span></label>
     <div class="codeRow"><input id="code" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="C-001" maxlength="9" /><button id="codeBtn" type="button" data-t="codeLoad"></button></div>
@@ -191,6 +209,7 @@
     <button id="swingReset" type="button" data-t="tuneReset"></button>
   </details>
   <p class="note" id="version"></p>
+  </div>
 </section>
 
 <!-- 2. Camera -->
@@ -210,7 +229,8 @@
 </section>
 
 <!-- 3. Result -->
-<section id="result" class="page" hidden>
+<section id="result" class="page wide" hidden>
+  <div class="colA">
   <div class="hero">
     <div id="resNumber" class="resultNumber"></div>
     <h1 id="resTitle"></h1>
@@ -218,6 +238,8 @@
     <p id="resSrc" class="src" data-t="refSource"></p>
   </div>
   <p id="resCheer" class="cheer" hidden></p>
+  </div>
+  <div class="colB">
   <div id="resExercise" class="card">
     <p class="label" data-t="nextTitle"></p>
     <p class="ex" id="resNext"></p>
@@ -246,6 +268,7 @@
   <div class="actions">
     <button id="finishBtn" class="big" data-t="finish"></button>
     <button id="againBtn" class="second" data-t="again"></button>
+  </div>
   </div>
 </section>
 
@@ -315,7 +338,7 @@ const T = {
     age: 'Âge', sex: 'Sexe', woman: 'Femme', man: 'Homme', cam: 'Caméra', front: 'Avant', back: 'Arrière',
     tune: 'Réglage', tuneLabel: 'Hauteur à monter pour compter une levée (en longueurs de buste)', tuneHelp: 'Plus bas : compte les petites levées, mais peut compter un simple mouvement sur la chaise. Plus haut : ne compte que les levées franches.', tuneReset: 'Remettre 0,35', lastSwing: (v) => `Dernier test : les hanches ont bougé de ${v}.`,
     start: 'Commencer',
-    privacy: 'La vidéo reste sur ce téléphone. Avec un code, seul le score est enregistré.',
+    privacy: 'La vidéo reste sur cet appareil. Avec un code, seul le score est enregistré.',
     codeLabel: 'Code patient', optional: '(facultatif)', codeLoad: 'Afficher', codeLoading: 'Recherche…',
     codeBad: 'Un code ressemble à C-001. Jamais de nom.',
     codeNew: (c) => `Nouveau code : le résultat sera enregistré sous ${c}.`,
@@ -364,13 +387,13 @@ const T = {
     teamTitle: 'Pour l’équipe',
     finish: 'Terminer',
     doneTitle: 'Vos données restent privées', doneLead: 'On range tout…',
-    ck1: 'Analysée sur ce téléphone, jamais envoyée.',
+    ck1: 'Analysée sur cet appareil, jamais envoyée.',
     ck2: 'Aucune vidéo n’a été enregistrée.',
     ck3Wait: 'Vérification…',
     ck3Saved: (c) => `Seul le score est enregistré, sous ${c}.`,
     ck3None: 'Pas de code : rien n’est enregistré.',
     ck3NotMeasured: 'Rien mesuré, rien enregistré.',
-    ck3Failed: 'Pas enregistré. Rien n’a quitté ce téléphone.',
+    ck3Failed: 'Pas enregistré. Rien n’a quitté cet appareil.',
     home: 'Retour à l’accueil', newTest: 'Personne suivante',
     refNum: (ref) => `${ref} fois ou plus.`,
     refOk: 'Ce résultat est dans le repère.',
@@ -395,7 +418,7 @@ const T = {
     age: 'Age', sex: 'Sex', woman: 'Woman', man: 'Man', cam: 'Camera', front: 'Front', back: 'Back',
     tune: 'Setting', tuneLabel: 'How far the hips must rise to count a stand (in torso lengths)', tuneHelp: 'Lower: counts small stands, but may count a shuffle on the chair. Higher: counts only clear stands.', tuneReset: 'Back to 0.35', lastSwing: (v) => `Last test: the hips moved by ${v}.`,
     start: 'Start',
-    privacy: 'The video stays on this phone. With a code, only the score is saved.',
+    privacy: 'The video stays on this device. With a code, only the score is saved.',
     codeLabel: 'Patient code', optional: '(optional)', codeLoad: 'Show', codeLoading: 'Looking up…',
     codeBad: 'A code looks like C-001. Never a name.',
     codeNew: (c) => `New code: the result will be saved under ${c}.`,
@@ -444,13 +467,13 @@ const T = {
     teamTitle: 'For the team',
     finish: 'Finish',
     doneTitle: 'Your data stays private', doneLead: 'Tidying up…',
-    ck1: 'Analysed on this phone, never sent.',
+    ck1: 'Analysed on this device, never sent.',
     ck2: 'No video was saved.',
     ck3Wait: 'Checking…',
     ck3Saved: (c) => `Only the score is saved, under ${c}.`,
     ck3None: 'No code: nothing saved.',
     ck3NotMeasured: 'Nothing measured, nothing saved.',
-    ck3Failed: 'Not saved. Nothing left this phone.',
+    ck3Failed: 'Not saved. Nothing left this device.',
     home: 'Back to home', newTest: 'Next person',
     refNum: (ref) => `${ref} times or more.`,
     refOk: 'This result is within the reference.',
