@@ -57,6 +57,8 @@ export const CONFIG = {
     cutoffS: 13.5, // StoppSturz Spitex manual
   },
   quality: { minGoodFrameRatio: 0.8, minFrames: 10 },
+  // Result screen: a change smaller than this counts as "about the same" (the count can be off by 1).
+  progress: { minChange: 2 },
 };
 
 // ---------------------------------------------------------------- geometry
@@ -795,6 +797,31 @@ export function chairStandReference(ageBand, sex) {
 export function chairStandScore(chair) {
   if (!chair) return null;
   return chair.armsUsedConfirmed ? 0 : chair.stands;
+}
+
+/** 'within' or 'below' the CDC reference, null when either number is missing. */
+export function chairStandConclusion(score, ref) {
+  if (score === null || score === undefined || ref === null || ref === undefined) return null;
+  return score < ref ? 'below' : 'within';
+}
+
+/**
+ * How today's stands compare with the last saved result, for the encouragement message.
+ * kind: 'first' (no earlier result), 'up', 'same' or 'down'. null when today was not measured.
+ */
+export function progressMessage(current, previous, cfg = CONFIG) {
+  if (current === null || current === undefined) return null;
+  if (previous === null || previous === undefined) return { kind: 'first', delta: null };
+  const delta = current - previous;
+  if (delta >= cfg.progress.minChange) return { kind: 'up', delta };
+  if (delta <= -cfg.progress.minChange) return { kind: 'down', delta };
+  return { kind: 'same', delta };
+}
+
+/** Patient code as stored ("C-001"), or null. Accepts "c001", " C-001 ". Never a name. */
+export function normalizeCode(text) {
+  const m = /^C-?(\d{3,6})$/i.exec(String(text ?? '').trim());
+  return m ? `C-${m[1]}` : null;
 }
 
 // ---------------------------------------------------------------- exercise levels

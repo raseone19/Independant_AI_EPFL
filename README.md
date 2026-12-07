@@ -5,7 +5,7 @@ A phone web app for older adults and Spitex visits. The phone camera and an on-d
 Three pages:
 
 - **`index.html`, the landing page.** Welcome, the team's goal, the three tests (chair stand available, Timed Up and Go and 4-stage balance marked "coming soon"), and a notice that this is a course prototype, not a medical device. **Start test** opens `test.html`.
-- **`test.html`, the simple screen.** One exercise, the 30-second chair stand. Spoken guidance in French or English, age, sex and camera set on the start screen, a hands-free start once the person is seated and fully in view (or the **Start now** button), a big counter that also counts out loud, then the result, the reference for that age and sex, and the next exercise.
+- **`test.html`, the simple screen.** One exercise, the 30-second chair stand. Spoken guidance in French or English, age, sex and camera set on the start screen, a hands-free start once the person is seated and fully in view (or the **Start now** button), a big counter that also counts out loud, then the result, the reference for that age and sex, and the next exercise. An optional **patient code** (C-001) shows the last results before the test and saves the score after it; a last screen says what happened to the data.
 - **`nurse.html`, the full nurse version.** Timed Up and Go, 30-second chair stand and 4-stage balance, a report with CDC references and the trend against the last visit, proposed exercise levels and a session JSON.
 
 ## Live app
@@ -33,6 +33,19 @@ Safety: a sturdy chair against a wall, someone always next to the person, and on
 - **Reference:** the CDC number of stands for that age and sex, and whether the result is below it or within it. It is a reference, not a diagnosis.
 - **Next exercise** (3 times a week, from the Otago programme): 0 stands → stand up with both hands, 5 times; below the reference → with one hand, 5 times; at or above it → without hands, 10 times.
 - **Arms:** if the wrists leave the chest, the result adds a tip to keep the arms crossed.
+- **Result title:** "Average or above for your age" or "Below average for your age" (CDC STEADI wording), then the count and the reference for that age band and sex.
+- **Encouragement:** with a patient code, today against the last saved result: 2 or more up, about the same (±1, the margin of the count), 2 or more down (mentions the nurse, never alarming), or "first result saved". Without a code, one line based on the reference. Rules in `progressMessage()` and `CONFIG.progress` in `logic.js`.
+- **Coming soon:** examples of progress over time, movement analysis and weekly advice, marked as examples. With a patient code and earlier results, the real last results replace the progress example.
+- **Last screen:** "Finish" deletes the recording from the phone, then shows three lines that turn green only once each step really happened: analysed on the phone, video deleted, and what was saved (the score under the code, or nothing).
+
+## Patient code and database
+
+The code is optional. Typing it on the start screen looks it up and fills in age band and sex; after the test, the score is saved under it (a new code is created on its first test). Only numbers are stored: code, age band, sex, stands, date. Never a name, never video.
+
+- Supabase project `spitex-mvp`, region Zurich (eu-central-2). Tables `clients`, `sessions`, `cdc_reference`, `otago_levels`, view `client_summary`; the database computes the reference and the level with the same rule as `logic.js`.
+- The page uses the publishable key and can only call two functions: `get_recap(code)` and `save_session(...)`. Row Level Security closes the tables themselves.
+- **Demo only:** anyone who knows a code can read that code's results. Fine with made-up data; real patients need a login for nurses or a PIN per patient first.
+- `python tools/e2e_flow.py` runs the whole flow in headless Chrome with the database mocked (known, new, invalid and offline codes) and saves a screenshot of each screen.
 
 ## Working on it as a team
 
@@ -95,3 +108,4 @@ The MediaPipe library and WASM come from jsDelivr and the pose model from Google
 - The simple screen uses the front camera so the person sees the counter. A view from a little to the side shows the knees best; straight from the front, the count may be less reliable.
 - Spoken guidance uses the phone's built-in voices, so quality varies.
 - Not a medical device: it documents exercise performance and does not assess fall risk.
+- The encouragement messages and the weekly advice examples are the team's wording, not checked by a clinician yet.

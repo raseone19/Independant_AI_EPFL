@@ -47,7 +47,7 @@ def main():
         page.select_option("#age", "75-79"); page.select_option("#sex", "F")
         for name, r in (("below", result(7, arms=True)), ("within", result(12)), ("zero", result(0)), ("not_seen", result(0, reliable=False))):
             page.evaluate("(r) => window.__app.showResultFor(r)", r)
-            report["steps"][name] = page.evaluate("""() => Object.fromEntries(['resNumber','resTitle','resRefNum','resRef','resNext','resTip','resPace']
+            report["steps"][name] = page.evaluate("""() => Object.fromEntries(['resNumber','resTitle','resSub','resCheer','resNext','resTip','resPace']
                 .map(id => [id, document.getElementById(id).closest('[hidden]') ? null : document.getElementById(id).textContent]))""")
             report["steps"][name]["dots"] = page.evaluate("() => [document.querySelectorAll('#resDots i.on').length, document.querySelectorAll('#resDots i').length]")
             page.screenshot(path=str(out / f"2_result_{name}.png"), full_page=True)

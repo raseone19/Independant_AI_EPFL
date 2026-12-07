@@ -526,3 +526,31 @@ test('report rows: flags, trend and "not measured"', () => {
   assert.equal(r2.today, 'not measured');
   assert.equal(r2.flag, 'check');
 });
+
+// ---------------------------------------------------------------- result screen wording
+test('conclusion: within at the reference, below under it, null without numbers', () => {
+  assert.equal(L.chairStandConclusion(10, 10), 'within');
+  assert.equal(L.chairStandConclusion(9, 10), 'below');
+  assert.equal(L.chairStandConclusion(0, 8), 'below');
+  assert.equal(L.chairStandConclusion(null, 10), null);
+  assert.equal(L.chairStandConclusion(10, null), null);
+});
+
+test('progress: first, up, same and down with a margin of 1', () => {
+  assert.deepEqual(L.progressMessage(9, null), { kind: 'first', delta: null });
+  assert.deepEqual(L.progressMessage(11, 9), { kind: 'up', delta: 2 });
+  assert.deepEqual(L.progressMessage(10, 9), { kind: 'same', delta: 1 });
+  assert.deepEqual(L.progressMessage(8, 9), { kind: 'same', delta: -1 });
+  assert.deepEqual(L.progressMessage(7, 9), { kind: 'down', delta: -2 });
+  assert.equal(L.progressMessage(null, 9), null);
+});
+
+test('patient code: normalised, names refused', () => {
+  assert.equal(L.normalizeCode('C-001'), 'C-001');
+  assert.equal(L.normalizeCode(' c001 '), 'C-001');
+  assert.equal(L.normalizeCode('c-1234'), 'C-1234');
+  assert.equal(L.normalizeCode('Maria Rossi'), null);
+  assert.equal(L.normalizeCode('C-1'), null);
+  assert.equal(L.normalizeCode(''), null);
+  assert.equal(L.normalizeCode(undefined), null);
+});
