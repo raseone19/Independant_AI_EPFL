@@ -5,7 +5,7 @@ A phone web app for older adults and Spitex visits. The phone camera and an on-d
 Three pages:
 
 - **`index.html`, the landing page.** Welcome, the team's goal, the three tests (chair stand available, Timed Up and Go and 4-stage balance marked "coming soon"), and a notice that this is a course prototype, not a medical device. **Start test** opens `test.html`.
-- **`test.html`, the simple screen.** One exercise, the 30-second chair stand. Spoken guidance in French or English, age, sex and camera set on the start screen, a hands-free start once the person is seated and fully in view (or the **Start now** button), a big counter that also counts out loud, then the result, the reference for that age and sex, and the next exercise. An optional **patient code** (C-001) shows the last results before the test and saves the score after it; a last screen says what happened to the data.
+- **`test.html`, the simple screen.** One exercise, the 30-second chair stand. Spoken guidance in French or English, age and sex set on the start screen, a **Switch camera** button on the camera screen before the count starts, a hands-free start once the person is seated and fully in view (or the **Start now** button), a big counter that also counts out loud, then the result, the reference for that age and sex, and the next exercise. An optional **patient code** (C-001) shows the last results before the test and saves the score after it; a last screen says what happened to the data.
 - **`nurse.html`, the full nurse version.** Timed Up and Go, 30-second chair stand and 4-stage balance, a report with CDC references and the trend against the last visit, proposed exercise levels and a session JSON.
 
 **Releasing a change:** bump `VERSION` in `test.html` (and the `?v=` on the `logic.js` import if it changed) and put the same value in `version.json`. Phones holding an old copy of the page reload once by themselves when they see a newer `version.json`.
@@ -18,7 +18,7 @@ The camera needs HTTPS, which GitHub Pages provides. To turn Pages on once: make
 
 ## Running a test with the simple screen
 
-1. Open the link on the phone and tap **Start test** under Chair stand (or open `/test.html` directly). Set the person's age band and sex, and the camera (front if the person places the phone, back if you film them).
+1. Open the link on the phone and tap **Start test** under Chair stand (or open `/test.html` directly). Set the person's age band and sex. On the camera screen, tap **Switch camera** if you want the other camera (front if the person places the phone, back if you film them); the phone remembers the choice.
 2. Place the phone so it sees the whole body: upright, 2 to 3 metres away, a little to the side.
 3. Tap **Start**. The person sits down, arms crossed on the chest. The app starts by itself; if it does not, tap **Start now**.
 4. It counts out loud for 30 s. Count the stands by hand at the same time and note both numbers.
@@ -60,7 +60,7 @@ The code is optional. Typing it on the start screen looks it up and fills in age
 
 ## Voice
 
-The phone's own voices read the instructions. The app picks a **native voice for each language** (`pickBestVoice()` in `logic.js`): British English first for English, French from France or Switzerland first for French, and the most natural voice the phone has (Enhanced, Premium, Natural, Online, Google). It never reads French with an English voice or the reverse: if the phone has no voice for the language, the words show on screen, a note says so, and nothing is read. It also waits for the phone's voice list (up to 1.5 s) instead of falling back to the default voice. In team mode (/admin), the line at the bottom shows which voice is used.
+The phone's own voices read the instructions. The app picks a **native voice for each language** (`pickBestVoice()` in `logic.js`): British English first for English, French from France or Switzerland first for French, and the most natural voice the phone has (Enhanced, Premium, Natural, Online, Google). It never reads French with an English voice or the reverse: if the phone has no voice for the language, the words show on screen, a note says so, and nothing is read. It also waits for the phone's voice list (up to 1.5 s) instead of falling back to the default voice. Guidance stays calm: a message is said only once it has stayed the same for 1.5 s, never over another sentence, at least 3.5 s after the last one, and the same message not again before 15 s (`GUIDE` in `test.html`). Counting, "go" and "stop" are said at once. In team mode (/admin), the line at the bottom shows which voice is used.
 
 For the most natural voice: on an iPhone, Settings › Accessibility › Spoken Content › Voices, download an "Enhanced" or "Premium" voice for English (UK) and French; on a computer, Edge has the most natural voices.
 
