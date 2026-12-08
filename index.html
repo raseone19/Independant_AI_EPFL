@@ -21,6 +21,11 @@
   .brand { display: flex; align-items: center; gap: 10px; font-weight: 900; font-size: 22px; color: var(--green-deep); }
   .logo { width: 40px; height: 40px; border-radius: 50%; background: var(--green); display: flex; align-items: center; justify-content: center; }
   .pill { background: var(--card); border-radius: 999px; padding: 8px 16px; font-size: 15px; font-weight: 800; color: var(--muted); white-space: nowrap; }
+  .right { display: flex; align-items: center; gap: 12px; }
+  .langs { display: flex; background: var(--card); border-radius: 999px; padding: 4px; }
+  .lang { min-height: 44px; padding: 0 16px; border: 0; border-radius: 999px; background: transparent; color: var(--muted); font: inherit; font-size: 16px; font-weight: 800; cursor: pointer; }
+  .lang[aria-pressed="true"] { background: var(--green); color: #fff; }
+  .lang:focus-visible { outline: 3px solid var(--green-deep); outline-offset: 2px; }
 
   .hero { display: flex; flex-direction: column; gap: 14px; }
   h1 { margin: 0; font-size: clamp(38px, 6vw, 60px); line-height: 1.05; font-weight: 900; letter-spacing: -0.5px; }
@@ -63,8 +68,7 @@
     html, body { font-size: 17px; }
     .wrap { padding: max(20px, env(safe-area-inset-top)) 20px 32px; gap: 28px; }
     .brand { font-size: 21px; }
-    .pill { padding: 6px 12px; font-size: 13px; }
-    .pill .long { display: none; }
+    .pill { display: none; }
     h1 { font-size: 38px; letter-spacing: -0.4px; }
     .goal { font-size: 18px; }
     h2 { font-size: 14px; margin-bottom: 14px; }
@@ -99,25 +103,31 @@
       <span class="logo"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="13" cy="4.5" r="2"/><path d="M8 21l3-6 3 2v4"/><path d="M6 12l3-4h4l3 4"/><path d="M11 15V8"/></svg></span>
       Independ
     </div>
-    <span class="pill">EPFL <span class="long">student </span>project</span>
+    <div class="right">
+      <span class="pill" data-t="pill">EPFL student project</span>
+      <div class="langs" role="group" aria-label="Language / Langue">
+        <button class="lang" data-lang="fr" aria-label="Français" aria-pressed="false">FR</button>
+        <button class="lang" data-lang="en" aria-label="English" aria-pressed="false">EN</button>
+      </div>
+    </div>
   </header>
 
   <section class="hero">
-    <h1>Welcome to Independ</h1>
+    <h1 data-t="h1">Welcome to Independ</h1>
     <div class="more">
       <details>
-        <summary>Our goal<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1b7a50" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"></path></svg></summary>
-        <p>Help older people stay independent at home for longer, by measuring how they move and spotting early when it gets harder.</p>
+        <summary><span data-t="goalT">Our goal</span><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1b7a50" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"></path></svg></summary>
+        <p data-t="goal">Help older people stay independent at home for longer, by measuring how they move and spotting early when it gets harder.</p>
       </details>
       <details>
-        <summary>How it works<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1b7a50" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"></path></svg></summary>
-        <p>The phone’s camera follows the position of your body and counts each movement, like a coach would. Everything is analysed on the phone itself: the video is never sent.</p>
+        <summary><span data-t="howT">How it works</span><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1b7a50" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"></path></svg></summary>
+        <p data-t="how">The phone’s camera follows the position of your body and counts each movement, like a coach would. Everything is analysed on the phone itself: the video is never sent.</p>
       </details>
     </div>
   </section>
 
   <section>
-    <h2>The tests</h2>
+    <h2 data-t="tests">The tests</h2>
     <div class="tests">
 
       <article class="test">
@@ -126,37 +136,37 @@
           <span class="tag">30 s</span>
         </div>
         <div class="body">
-          <h3>Chair stand</h3>
-          <p>Stand up and sit down as many times as you can in 30 seconds, arms crossed. The app counts out loud.</p>
+          <h3 data-t="chair">Chair stand</h3>
+          <p data-t="chairD">Stand up and sit down as many times as you can in 30 seconds, arms crossed. The app counts out loud.</p>
         </div>
-        <a class="go" href="./test.html">Start test
+        <a class="go" href="./test.html"><span data-t="start">Start test</span>
           <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg></a>
       </article>
 
       <article class="test soon">
         <div class="top">
           <span class="icon"><svg aria-hidden="true" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2"/><path d="M10 2h4"/></svg></span>
-          <span class="tag">Coming soon</span>
+          <span class="tag" data-t="soon">Coming soon</span>
         </div>
         <div class="body">
-          <span class="soon-label">Coming soon</span>
+          <span class="soon-label" data-t="soon">Coming soon</span>
           <h3>Timed Up and Go</h3>
-          <p>Stand up from the chair, walk three metres, turn around, walk back and sit down. The app times it.</p>
+          <p data-t="tugD">Stand up from the chair, walk three metres, turn around, walk back and sit down. The app times it.</p>
         </div>
-        <div class="soon-btn" aria-hidden="true">Coming soon</div>
+        <div class="soon-btn" aria-hidden="true" data-t="soon">Coming soon</div>
       </article>
 
       <article class="test soon">
         <div class="top">
           <span class="icon"><svg aria-hidden="true" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h7"/><path d="M13 20h7"/><path d="M7.5 20V9"/><path d="M16.5 20V9"/><circle cx="7.5" cy="5.5" r="2"/><circle cx="16.5" cy="5.5" r="2"/></svg></span>
-          <span class="tag">Coming soon</span>
+          <span class="tag" data-t="soon">Coming soon</span>
         </div>
         <div class="body">
-          <span class="soon-label">Coming soon</span>
-          <h3>4-stage balance</h3>
-          <p>Hold four standing positions for 10 seconds each, from feet side by side to standing on one foot.</p>
+          <span class="soon-label" data-t="soon">Coming soon</span>
+          <h3 data-t="bal">4-stage balance</h3>
+          <p data-t="balD">Hold four standing positions for 10 seconds each, from feet side by side to standing on one foot.</p>
         </div>
-        <div class="soon-btn" aria-hidden="true">Coming soon</div>
+        <div class="soon-btn" aria-hidden="true" data-t="soon">Coming soon</div>
       </article>
 
     </div>
@@ -165,16 +175,62 @@
   <aside class="notice">
     <svg aria-hidden="true" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#14603f" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 7.5v.5"/></svg>
     <div>
-      <p class="title">This is not a medical device.</p>
-      <p>Independ is a student prototype built for the EPFL course CS-500 AI Product Management. It does not diagnose anything, give a risk score or replace advice from a doctor, nurse or physiotherapist. The camera image is analysed on your device and is not sent anywhere. Always do the tests with someone next to you and a sturdy chair against a wall.</p>
+      <p class="title" data-t="noticeT">This is not a medical device.</p>
+      <p data-t="notice">Independ is a student prototype built for the EPFL course CS-500 AI Product Management. It does not diagnose anything, give a risk score or replace advice from a doctor, nurse or physiotherapist. The camera image is analysed on your device and is not sent anywhere. Always do the tests with someone next to you and a sturdy chair against a wall.</p>
     </div>
   </aside>
 
   <footer>
-    <span>EPFL · CS-500 AI Product Management · Group 7 · 2026</span>
-    <span>Prototype for a course, not for clinical use</span>
+    <span data-t="foot1">EPFL · CS-500 AI Product Management · Group 7 · 2026</span>
+    <span data-t="foot2">Prototype for a course, not for clinical use</span>
   </footer>
 
 </div>
+<script>
+// Language: same key as test.html, so the choice made here carries over to the test.
+(() => {
+  const T = {
+    en: {
+      title: 'Independ', pill: 'EPFL student project', h1: 'Welcome to Independ',
+      goalT: 'Our goal', goal: 'Help older people stay independent at home for longer, by measuring how they move and spotting early when it gets harder.',
+      howT: 'How it works', how: 'The phone’s camera follows the position of your body and counts each movement, like a coach would. Everything is analysed on the phone itself: the video is never sent.',
+      tests: 'The tests', soon: 'Coming soon', start: 'Start test',
+      chair: 'Chair stand', chairD: 'Stand up and sit down as many times as you can in 30 seconds, arms crossed. The app counts out loud.',
+      tugD: 'Stand up from the chair, walk three metres, turn around, walk back and sit down. The app times it.',
+      bal: '4-stage balance', balD: 'Hold four standing positions for 10 seconds each, from feet side by side to standing on one foot.',
+      noticeT: 'This is not a medical device.',
+      notice: 'Independ is a student prototype built for the EPFL course CS-500 AI Product Management. It does not diagnose anything, give a risk score or replace advice from a doctor, nurse or physiotherapist. The camera image is analysed on your device and is not sent anywhere. Always do the tests with someone next to you and a sturdy chair against a wall.',
+      foot1: 'EPFL · CS-500 AI Product Management · Group 7 · 2026', foot2: 'Prototype for a course, not for clinical use',
+    },
+    fr: {
+      title: 'Independ', pill: 'Projet étudiant EPFL', h1: 'Bienvenue sur Independ',
+      goalT: 'Notre objectif', goal: 'Aider les personnes âgées à rester autonomes chez elles plus longtemps, en mesurant leurs mouvements et en repérant tôt quand cela devient plus difficile.',
+      howT: 'Comment ça marche', how: 'La caméra du téléphone suit la position de votre corps et compte chaque mouvement, comme le ferait un coach. Tout est analysé sur le téléphone lui-même : la vidéo n’est jamais envoyée.',
+      tests: 'Les tests', soon: 'Bientôt disponible', start: 'Commencer le test',
+      chair: 'Se lever de la chaise', chairD: 'Levez-vous et rasseyez-vous autant de fois que possible en 30 secondes, bras croisés. L’app compte à voix haute.',
+      tugD: 'Levez-vous de la chaise, marchez trois mètres, faites demi-tour, revenez et asseyez-vous. L’app chronomètre.',
+      bal: 'Équilibre en 4 étapes', balD: 'Tenez quatre positions debout pendant 10 secondes chacune, des pieds côte à côte jusqu’à l’appui sur un seul pied.',
+      noticeT: 'Ce n’est pas un dispositif médical.',
+      notice: 'Independ est un prototype d’étudiants réalisé pour le cours de l’EPFL CS-500 AI Product Management. Il ne pose aucun diagnostic, ne donne pas de score de risque et ne remplace pas l’avis d’un médecin, d’une infirmière ou d’un physiothérapeute. L’image de la caméra est analysée sur votre appareil et n’est envoyée nulle part. Faites toujours les tests avec quelqu’un à côté de vous et une chaise solide contre un mur.',
+      foot1: 'EPFL · CS-500 AI Product Management · Groupe 7 · 2026', foot2: 'Prototype pour un cours, pas pour un usage clinique',
+    },
+  };
+  const KEY = 'sit-to-stand-lang';
+  const get = () => { try { return JSON.parse(localStorage.getItem(KEY)); } catch { return null; } };
+  const set = (v) => { try { localStorage.setItem(KEY, JSON.stringify(v)); } catch {} };
+  function apply(lang) {
+    const t = T[lang] ? T[lang] : T.fr;
+    lang = T[lang] ? lang : 'fr';
+    document.documentElement.lang = lang;
+    document.title = t.title;
+    document.querySelectorAll('[data-t]').forEach((el) => { if (t[el.dataset.t]) el.textContent = t[el.dataset.t]; });
+    document.querySelectorAll('.lang').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.lang === lang)));
+  }
+  document.querySelectorAll('.lang').forEach((b) => b.addEventListener('click', () => { set(b.dataset.lang); apply(b.dataset.lang); }));
+  const saved = get();
+  const nav = (navigator.language || 'fr').slice(0, 2).toLowerCase();
+  apply(T[saved] ? saved : (T[nav] ? nav : 'fr'));
+})();
+</script>
 </body>
 </html>
